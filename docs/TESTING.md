@@ -58,3 +58,7 @@ The client smoke renders the heading. The server smoke sends a request through E
 ## Day 4 database evidence
 
 `npm test` runs schema/configuration tests without credentials. `npm run test:db` requires a real replica set and reports failure when configuration, topology, indexes or assertions fail. The suite verifies native uniqueness, default password projection, geospatial filtering, partial reservations, deduplication and three two-collection transaction outcomes. It records ownership of random test collections and verifies their removal. `npm run test:db:ttl` independently checks expiration with an eight-day-old record and a fresh control, polling for up to 120 seconds. [Actual results](DAY_04_REVIEW.md)
+
+## Day 5 HTTP tests
+
+`npm test` runs credential-free configuration, middleware, error, readiness and lifecycle tests, including an occupied port, an unfinished request, a late ping and a client abort. The separate live HTTP smoke opens a loopback listener against the isolated database, checks both public probes and the unknown-route envelope, then closes only its own connection to verify the 503/200 split. [Commands and results](DAY_05_REVIEW.md)

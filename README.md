@@ -1,6 +1,6 @@
 # Live Delivery Tracker
 
-Live Delivery Tracker is a MERN delivery-tracking project. The Day 3 foundation includes a React/Vite shell and a local Express listener. The Day 4 database foundation includes five Mongoose models and verified Atlas indexes and transactions. Delivery features begin in later slices.
+Live Delivery Tracker is a MERN delivery-tracking project. The Day 3 foundation includes a React/Vite shell and a local Express listener. The Day 4 database foundation includes five Mongoose models and verified Atlas indexes and transactions. Day 5 adds a validated Express startup path, redacted request logs, and root liveness and readiness probes.
 
 ## Start here
 1. Read [PRD](docs/PRD.md), [source review](docs/SOURCE_REVIEW.md), and [decisions](docs/DECISIONS.md). Baseline 0.2.0 records the approved Day 1 decisions.
@@ -27,6 +27,8 @@ Use Node 22.20.0, npm 11.4.1 and PowerShell 7.4+ from the repository root. The [
 | `npm run db:verify` | Read deployment and index metadata |
 | `npm run test:db` | Run isolated database, geospatial, uniqueness and transaction checks |
 | `npm run test:db:ttl` | Observe asynchronous expiration using backdated and fresh synthetic records |
+
+Start the API with `npm start -w server`. With the default port, request `http://127.0.0.1:5000/health` and `http://127.0.0.1:5000/ready`. The [Day 5 review](docs/DAY_05_REVIEW.md) covers responses, shutdown and live verification.
 
 See the [Day 4 database review](docs/DAY_04_REVIEW.md), [dependency matrix](docs/DEPENDENCIES.md) and [Day 3 review](docs/DAY_03_REVIEW.md).
 

@@ -77,4 +77,8 @@ Dependency direction: UI -> client APIs -> routes -> services -> models. Socket 
 
 ## Database lifecycle
 
-Day 4 commands own a single Mongoose connection in server/src/config/db.js. Opening and closing serialize within a process. Reusing the same URI returns the active connection. Connection selection, pool waits and socket inactivity have finite timeouts. Startup checks replica-set and session metadata, disables query buffering and automatic index creation, and maps errors to credential-free messages. CLI entry points release the connection in finally. The Day 3 HTTP smoke listener runs independently. Day 5 owns application startup and readiness.
+Day 4 commands own a single Mongoose connection in server/src/config/db.js. Opening and closing serialize within a process. Reusing the same URI returns the active connection. Connection selection, pool waits and socket inactivity have finite timeouts. Startup checks replica-set and session metadata, disables query buffering and automatic index creation, and maps errors to credential-free messages. CLI entry points release the connection in finally. The Day 5 HTTP process owns this same connection through startup, request serving and shutdown.
+
+## Day 5 HTTP lifecycle
+
+Importing app.js constructs middleware without a listener or DB access. startServer validates configuration, installs process signal handlers, connects to the replica set, verifies existing index metadata and commits a read-only snapshot transaction. Only then does it bind the loopback listener. Startup failure closes acquired resources and the CLI exits 1. Runtime readiness shares one bounded primary ping. Shutdown disables readiness, closes the listener, drains for up to five seconds, closes remaining HTTP connections and disconnects Mongoose. The same shutdown promise handles repeated calls. Day 15 can attach Socket.IO to the owned HTTP server and extend its drain sequence.

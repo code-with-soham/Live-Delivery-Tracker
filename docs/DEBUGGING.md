@@ -20,3 +20,5 @@ Method: reproduce with synthetic fixture, record exact command/error/version and
 | Cloud cold start | provider sleep/status, health, origin, logs | bounded retry/waking banner; local fallback |
 
 Incident handling: if cross-order leak or inconsistent reservation, stop demo/disable affected endpoint, preserve redacted evidence, rotate exposed secrets, fix and test, document root cause and recovery. Do not restore real personal trails to public demos. Postmortem: impact, timeline, root cause, contributing factors, fix, prevention, tests, owner. No fabricated results.
+
+If startup exits 1, check the reported configuration field names, the loopback port, and `npm run db:verify`. If /health is 200 and /ready is 503, verify database availability and allow the 500 ms readiness cache to refresh. For a request error, use its X-Request-Id to find the structured HTTP record. An aborted response has a null completion status. Share the request ID and error code when reporting an incident.

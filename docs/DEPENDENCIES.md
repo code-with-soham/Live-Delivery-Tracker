@@ -43,3 +43,5 @@ The original manifests also pinned later-slice packages. Day 4 uses the existing
 PowerShell fixtures enforce project-specific examples alongside the Redocly specification rules. [Redocly rules](https://redocly.com/docs/cli/rules/built-in-rules)
 
 Day 4 exercised Mongoose 9.13.2 and its locked MongoDB driver 7.9.1 with Node 22.20.0 against MongoDB 8.0.39. Mongoose lists 9.x compatibility with MongoDB 8.x. The root lockfile is unchanged. The Day 4 npm audit reported zero known vulnerabilities. [Mongoose server compatibility](https://mongoosejs.com/docs/compatibility.html)
+
+Day 5 uses the pinned Express 5.3.0, Helmet 8.3.0, cors 2.8.6, express-rate-limit 8.7.5, Zod 4.6.7 and the existing Mongoose/driver. No dependency or lockfile change was required. The clean install, dependency tree and npm audit passed on Node 22.20.0. The runtime pin predates later 22.x security fixes, including the November 2026 release. A runtime patch upgrade needs maintainer review and regression verification. [Node.js security release](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases/)

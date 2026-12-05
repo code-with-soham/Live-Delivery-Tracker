@@ -22,7 +22,7 @@ export function databaseError(error) {
       (code === undefined ? "." : " (server code " + code + ")."),
   );
 }
-function selectDatabase(uri) {
+export function selectDatabase(uri) {
   if (!uri) throw new DatabaseError("MONGO_URI is required.");
   try {
     const parsed = new mongoose.mongo.MongoClient(uri);

@@ -1,10 +1,10 @@
 # Living project status and session log
 
-**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified on Atlas
+**Baseline:** 0.2.0 | Approved specification | Day 5 HTTP infrastructure verified locally against Atlas
 
 
 ## Current snapshot
-Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 passed its local acceptance checklist on an isolated clean install. Day 4 verified five database models, index metadata and transaction outcomes on isolated Atlas. Hosted CI was not run in the Day 4 session.
+Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 passed its local acceptance checklist on an isolated clean install. Day 4 verified five database models, index metadata and transaction outcomes on isolated Atlas. Day 5 verified HTTP startup, request handling, database outage behavior and shutdown. Hosted CI remains unverified for this slice.
 
 | Gate | Status | Evidence / next action |
 |---|---|---|
@@ -20,7 +20,7 @@ Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 p
 - [x] D02 - Verified for documentation and contract examples. See Session 002.
 - [x] D03 - Verified locally. See [Day 3 review](DAY_03_REVIEW.md) and Session 004.
 - [x] D04 — Verified on the isolated Atlas development replica set. See [Day 4 review](DAY_04_REVIEW.md).
-- [ ] D05 — Planned; see IMPLEMENTATION.md
+- [x] D05 — Verified locally, including live Atlas probes. See [Day 5 review](DAY_05_REVIEW.md).
 - [ ] D06 — Planned; see IMPLEMENTATION.md
 - [ ] D07 — Planned; see IMPLEMENTATION.md
 - [ ] D08 — Planned; see IMPLEMENTATION.md
@@ -81,3 +81,7 @@ Recovered the original brief and preserved the client and server scaffolds. Init
 ## Session 005 - 2026-12-05, Day 4 database foundation
 
 Verified the isolated Atlas database, five models, 17 declared indexes plus five default indexes, two-collection commit, explicit abort, duplicate-key rollback, isolated cleanup and TTL deletion. The clean install and offline gates passed. The first live run's cleanup verification failed on an unsupported Atlas catalog filter. Readback confirmed cleanup and the revised suite passed. G1 remains in progress. Day 5 requires a separate instruction. See [Day 4 review](DAY_04_REVIEW.md) for exact commands, counts and limitations. docs checked; no contract changes
+
+## Session 006 - 2026-12-06, Day 5 Express infrastructure
+
+Verified configuration, middleware, error mapping, liveness, readiness, safe logs and graceful shutdown. All 66 offline tests passed (22 existing, 44 new). The live read-only smoke returned health 200, ready 200 and unknown route 404, then ready 503 and health 200 after disconnecting its own DB connection. FR-18, NFR-04 and NFR-07 have partial evidence. Day 6 requires separate approval. See [Day 5 review](DAY_05_REVIEW.md) for commands, recovered failures and the existing runtime patch concern. docs checked; no contract changes

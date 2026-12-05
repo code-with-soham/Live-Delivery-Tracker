@@ -1,0 +1,62 @@
+import { ZodError } from "zod";
+import mongoose from "mongoose";
+import { DatabaseError } from "../config/db.js";
+
+const catalogue = {
+  VALIDATION_ERROR: [400, "Invalid input"],
+  FORBIDDEN: [403, "Forbidden"],
+  NOT_FOUND: [404, "Not found"],
+  DUPLICATE_EMAIL: [409, "Email already registered"],
+  PAYLOAD_TOO_LARGE: [413, "Payload too large"],
+  RATE_LIMITED: [429, "Too many requests"],
+  INTERNAL_ERROR: [500, "Internal server error"],
+  SERVICE_UNAVAILABLE: [503, "Service unavailable"],
+};
+export class AppError extends Error {
+  constructor(code) {
+    super(code);
+    this.code = code;
+  }
+}
+function classify(err) {
+  if (err instanceof AppError && Object.hasOwn(catalogue, err.code))
+    return err.code;
+  if (err.type === "entity.too.large") return "PAYLOAD_TOO_LARGE";
+  if (
+    [
+      "entity.parse.failed",
+      "encoding.unsupported",
+      "charset.unsupported",
+      "request.size.invalid",
+      "request.aborted",
+    ].includes(err.type) ||
+    err instanceof ZodError ||
+    err instanceof mongoose.Error.ValidationError ||
+    err instanceof mongoose.Error.CastError
+  )
+    return "VALIDATION_ERROR";
+  if (err.code === 11000 && err.keyPattern?.email === 1)
+    return "DUPLICATE_EMAIL";
+  if (
+    err instanceof DatabaseError ||
+    err instanceof mongoose.mongo.MongoNetworkError ||
+    err instanceof mongoose.mongo.MongoServerSelectionError ||
+    err instanceof mongoose.Error.MongooseServerSelectionError
+  )
+    return "SERVICE_UNAVAILABLE";
+  return "INTERNAL_ERROR";
+}
+export function errorHandler(err, req, res, next) {
+  void next; // Express identifies error handlers by their four arguments.
+  const code = classify(err);
+  res.locals.errorCode = code;
+  if (res.headersSent) {
+    res.destroy();
+    return;
+  }
+  const [status, message] = catalogue[code];
+  res.status(status).json({
+    ok: false,
+    error: { code, message, requestId: res.locals.requestId },
+  });
+}

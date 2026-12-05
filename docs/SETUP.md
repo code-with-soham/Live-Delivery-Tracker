@@ -45,4 +45,12 @@ Foundation checks use defaults. For later slices copy the package .env.example f
 
 ## Later milestones
 
-Seed, simulation, readiness and browser commands belong to their respective roadmap slices.
+Seed, simulation and browser commands belong to their respective roadmap slices.
+
+## Day 5 server startup
+
+Run `npm start -w server` or `npm run dev:server` from the root. npm sets the workspace directory to server, so Node resolves `--env-file-if-exists=.env` to server/.env. Existing process values take precedence. The client uses its own public VITE_ settings, with API and socket URLs as origins.
+
+Set NODE_ENV to development, test or production, PORT to a decimal integer 1–65535, and MONGO_URI to the approved isolated deployment. Use the existing JWT_SECRET generated from at least 32 random bytes and nonempty JWT_ISSUER and JWT_AUDIENCE. The supplied example uses live-delivery-tracker and live-delivery-client. CLIENT_ORIGIN must be one canonical HTTP(S) origin without a path or trailing slash. DEMO_MODE accepts the literal strings true or false, defaults to true, and must be true in production. Seed credentials are optional for this milestone. Configuration errors identify field names only.
+
+With the default port, run `curl.exe -i http://127.0.0.1:5000/health` and `curl.exe -i http://127.0.0.1:5000/ready`. Ctrl+C initiates shutdown. To repeat the isolated live smoke, stop the local listener first, then run `node --env-file=server/.env server/scripts/http-smoke.js` from the root.

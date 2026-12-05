@@ -26,14 +26,14 @@ The [Day 1 review](DAY_01_REVIEW.md) maps approved negative cases to existing re
 | FR-15 | D18 | T26 | Planned |
 | FR-16 | D13 | T15,T16,T25 | Planned |
 | FR-17 | D29,D30 | T35,T36 | Planned |
-| FR-18 | D5,D27,D28 | T33,T34 | Planned |
+| FR-18 | D5,D27,D28 | T33,T34 | In progress. [HTTP probes and redacted logs](DAY_05_REVIEW.md) verified. Metrics, alerts and load evidence pending. |
 | NFR-01 | D28 | T33 | Planned |
 | NFR-02 | D12,D27 | T12,T13,T18,T25 | Planned |
 | NFR-03 | D17,D23 | T23,T29 | Planned |
-| NFR-04 | D5,D16 | T05,T07,T22,T31 | Planned |
+| NFR-04 | D5,D16 | T05,T07,T22,T31 | In progress. [20 KiB HTTP body limit](DAY_05_REVIEW.md) verified. Pagination, GPS and trail limits pending. |
 | NFR-05 | D26 | T32 | Planned |
 | NFR-06 | D27 | T04,T20,T25,T31 | Planned |
-| NFR-07 | D3, D28–D30 | Foundation CI, T30,T35 | In progress. [D3 clean install, contracts, lint, format, tests and build](DAY_03_REVIEW.md) verified locally. Hosted CI, release and E2E evidence pending. |
+| NFR-07 | D3,D5,D28–D30 | Foundation CI, T30,T35 | In progress. [D3 clean install, contracts, lint, format, tests and build](DAY_03_REVIEW.md) verified locally. [D5 offline and Atlas evidence](DAY_05_REVIEW.md). Hosted CI, release and E2E evidence pending. |
 
 Evidence column should be appended with commit/PR and redacted test report. Status: Planned / In progress / Blocked / Implemented-unverified / Verified. No release unless all P0 and required P1 pass or explicitly approved optional waiver; security/consistency unwaivable.
 

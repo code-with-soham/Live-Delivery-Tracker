@@ -11,7 +11,7 @@
 | D2 | Trace architecture/state/wire contracts | Review 9 states, 26 API ops, 7 events, role boundaries | docs: review contracts |
 | D3 | Scaffold Git, npm projects, pinned tools, lint, CI | Clean workspace install, lint, format, tests, build, OpenAPI and examples, ignore checks ([review](DAY_03_REVIEW.md)) | chore: scaffold tooling |
 | D4 | Atlas development replica set, five models and additive index initialization ([local execution evidence](DAY_04_REVIEW.md)) | Transaction smoke, unique/geo/TTL indexes verified | feat(db): models and indexes |
-| D5 | Express app/error/health/readiness/config | health 200, readiness 503 when down, errors sanitized | feat(server): infrastructure |
+| D5 | Express app/error/health/readiness/config | [Verified Day 5](DAY_05_REVIEW.md) · health 200, readiness 503 when down, errors sanitized | feat(server): infrastructure |
 | D6 | Auth/register/login/admin seed | T01–T03; admin never public | feat(auth): identity |
 | D7 | RBAC + validation + token/rate rules | T04, T05, T20; no hash leaks | feat(auth): access control |
 | D8 | Order creation/detail/list and PENDING cancellation | T06,T07,T11; idempotency and ownership | feat(orders): customer APIs |

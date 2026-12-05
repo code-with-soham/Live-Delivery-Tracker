@@ -14,3 +14,5 @@ Smoke: open three browser profiles; verify registration is closed and seeded syn
 Rollback: stop new deploy, revert to last known commit/image, ensure DB schema backward compatibility before roll back, forward-fix incompatible migrations, never blindly drop indexes or restore DB. Verify /ready, smoke workflow and no pending orphan reservations. Record incident. Local fallback: follow SETUP using replica set; not standalone Mongo. Document provider terms checked and actual deployment status in PROGRESS.
 
 Day 4 exercised the existing isolated Atlas database from the development machine. Development commands and required permissions are in [SETUP](SETUP.md). Application hosting, production migration and readiness remain later milestones.
+
+Day 5 serves the development API on 127.0.0.1. Use root /health for liveness and /ready for workload readiness. Allow the HTTP drain interval of five seconds plus time for DB disconnect before forcing process termination. Review the actual trusted proxy topology and public bind configuration before a future hosted deployment.

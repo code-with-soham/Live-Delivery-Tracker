@@ -1,6 +1,10 @@
 # Changelog
 All meaningful changes listed here. Proposed docs versions distinct from implemented app release.
 
+## Unreleased - Day 5 Express infrastructure
+
+- Added validated configuration, exact-origin CORS, security headers, request limits, structured request logs, sanitized errors, root health/readiness probes and graceful HTTP shutdown. Verified the outage and recovery boundaries documented in the [Day 5 review](docs/DAY_05_REVIEW.md).
+
 ## Unreleased - Day 4 database foundation
 
 - Added the Atlas connection lifecycle, five Mongoose models and explicit index initialization and verification. Exercised commit, rollback, duplicate-key atomicity, geospatial lookup and asynchronous TTL deletion on isolated fixtures. [Day 4 review](docs/DAY_04_REVIEW.md)
