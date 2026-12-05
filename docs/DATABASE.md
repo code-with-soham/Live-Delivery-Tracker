@@ -1,6 +1,6 @@
 # Data model, indexes and transactional invariants
 
-**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
 
 
 All IDs ObjectId in DB; wire strings. Dates BSON UTC; wire ISO 8601. GeoJSON Point `coordinates:[longitude,latitude]`; exactly two finite numbers, longitude [-180,180], latitude [-90,90]. Reusable strict schema for all points; no fabricated [0,0] defaults. `null`/absent location until consent and valid fix; exclude absent from geo search. Mongoose schema validation plus strict Zod input. API named latitude/longitude; Leaflet [latitude,longitude].
@@ -35,3 +35,13 @@ Use `$near` on indexed location with GeoJSON $geometry, $maxDistance in metres; 
 
 ## Lifecycle operations
 Register partner + profile transactionally. Assignment, rejection, admin unassignment, terminal and notifications use transaction. GPS active update order+partner+trail in transaction with CAS epoch, status and monotonic sample. Use driver retry semantics, never parallel operations in a transaction; post-commit publish only. Local and test DB must be replica set. Verify named indexes with explicit non-destructive migration and readiness; never blindly sync/drop indexes in production. Seed synthetic customers/partners/admin using environment only; test TTL config/read cutoff without waiting seven days. Backups/restore rehearsed before real deployment.
+
+## Day 4 implementation
+
+The five collection names and BSON fields in the table above correspond to the schemas under server/src/models. `modelsFor(connection)` binds the schemas to their explicit collection names. All five schemas reject unknown fields. Users, orders and notifications have Mongoose-managed timestamps. The default user projection excludes passwordHash. The baseline specifies activation via isActive and contains no separate token revision counter.
+
+Order assignment history resides in statusHistory. The assignmentCount virtual derives the number of committed PENDING-to-ASSIGNED entries from that array. Document validation rejects a twenty-first entry. Future lifecycle services must also check the count and update version, epoch, custody state, reservation and notifications inside the transaction. Release history records the affected profile and association epoch. Offer expiration uses offerExpiresAt. For latestLocation the embedded point is `location`, accompanied by accuracy, sampleAt, receivedAt, assignmentEpoch and trackingSeq.
+
+Point coordinates preserve numeric input types for validation. API input conversion must map named longitude and latitude to storage order. Range checks cannot detect a swap when both numbers fall within latitude bounds. LocationHistory.recordedAt is an immutable date defaulted by the server. Future replay queries must apply the seven-day cutoff even before TTL cleanup runs.
+
+Actual index keys, partial filters, uniqueness and retention observations are in the [verification record](DAY_04_REVIEW.md).

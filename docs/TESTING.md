@@ -1,6 +1,6 @@
 # Test strategy, edge-case matrix and acceptance evidence
 
-**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
 
 
 Vitest for pure units and integration; Supertest with real replica-set test DB; socket.io-client with actual server; Playwright three isolated browser contexts; synthetic GPS simulator. Never use production DB or live personal data. Test transaction abort, indexes and concurrent writes against real Mongo replica set, not mocks. Unit fake clock for deterministic thresholds. Test contract response validation with OpenAPI-compatible validator and per-event JSON Schema; verify runtime Zod matches contracts. Target 80% domain-service line coverage; critical cases required regardless of coverage.
@@ -54,3 +54,7 @@ Evidence: command, commit SHA, date, environment, pass/fail/skipped counts, logs
 ## Day 3 foundation smoke tests
 
 The client smoke renders the heading. The server smoke sends a request through Express and verifies the 404 response and absence of the framework header. Foundation CI installs the root lockfile, validates OpenAPI and the Day 2 fixtures, checks lint and formatting, executes both smoke tests and builds. See PROGRESS for actual local execution. T01–T36 remain feature-level work.
+
+## Day 4 database evidence
+
+`npm test` runs schema/configuration tests without credentials. `npm run test:db` requires a real replica set and reports failure when configuration, topology, indexes or assertions fail. The suite verifies native uniqueness, default password projection, geospatial filtering, partial reservations, deduplication and three two-collection transaction outcomes. It records ownership of random test collections and verifies their removal. `npm run test:db:ttl` independently checks expiration with an eight-day-old record and a fresh control, polling for up to 120 seconds. [Actual results](DAY_04_REVIEW.md)

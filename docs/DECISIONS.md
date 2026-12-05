@@ -1,6 +1,6 @@
 # Engineering decisions and approval log
 
-**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
 
 
 The maintainer approved ADR-001 through ADR-011 and Day 1 resolutions on 2026-12-04.
@@ -19,4 +19,4 @@ The maintainer approved ADR-001 through ADR-011 and Day 1 resolutions on 2026-12
 | ADR-010 | /api/v1 prefix, strict canonical JSON contracts | Explicit versioned baseline, differs from handbook /api |
 | ADR-011 | Server-stamped receipt freshness; client sample time ordering; 3s client cadence | Keep stale detection and abuse control coherent |
 
-See [ADR details](adr/0001-baseline.md). Use a private synthetic demo with seeded accounts and server-side closed registration. Use a local single-node replica set for reproducible development. Day 3 uses npm workspaces with one root lockfile. See the [dependency matrix](DEPENDENCIES.md). D4 verifies transactions and indexes. Optional Atlas and hosting review remains at D29.
+See [ADR details](adr/0001-baseline.md). Use a private synthetic demo with seeded accounts and server-side closed registration. Use a local single-node replica set for reproducible development. Day 3 uses npm workspaces with one root lockfile. See the [dependency matrix](DEPENDENCIES.md). D4 verifies transactions and indexes. For Day 4 the maintainer authorized the supplied isolated Atlas development replica set. The local single-node fallback and later hosting review remain planned. See [the database foundation decision](adr/0002-database-foundation.md).

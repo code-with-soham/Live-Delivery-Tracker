@@ -1,6 +1,6 @@
 # 30-day implementation roadmap and release gates
 
-**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
 
 
 3–5 focused hours/day as in handbook; schedule is an estimate, not deadline. Backend first, then real-time backend, then UI. Each day: read requirements, implement bounded scope, run relevant tests, review diff, update docs and PROGRESS, commit after human review. No day marked done without evidence. If a gate fails, do not skip ahead.
@@ -10,7 +10,7 @@
 | D1 | Review PRD, source gaps, defaults, backlog | Approve scope/decisions; no code | docs: baseline PRD |
 | D2 | Trace architecture/state/wire contracts | Review 9 states, 26 API ops, 7 events, role boundaries | docs: review contracts |
 | D3 | Scaffold Git, npm projects, pinned tools, lint, CI | Clean workspace install, lint, format, tests, build, OpenAPI and examples, ignore checks ([review](DAY_03_REVIEW.md)) | chore: scaffold tooling |
-| D4 | Local replica set/Atlas, models/index migration | Transaction smoke, unique/geo/TTL indexes verified | feat(db): models and indexes |
+| D4 | Atlas development replica set, five models and additive index initialization ([local execution evidence](DAY_04_REVIEW.md)) | Transaction smoke, unique/geo/TTL indexes verified | feat(db): models and indexes |
 | D5 | Express app/error/health/readiness/config | health 200, readiness 503 when down, errors sanitized | feat(server): infrastructure |
 | D6 | Auth/register/login/admin seed | T01–T03; admin never public | feat(auth): identity |
 | D7 | RBAC + validation + token/rate rules | T04, T05, T20; no hash leaks | feat(auth): access control |

@@ -14,7 +14,11 @@
     "format": "prettier --write src tests",
     "test": "vitest run",
     "build": "node --check src/app.js && node --check src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "db:indexes": "node --env-file-if-exists=.env scripts/database.js init",
+    "db:verify": "node --env-file-if-exists=.env scripts/database.js verify",
+    "test:db": "node --env-file-if-exists=.env tests/database.integration.js",
+    "test:db:ttl": "node --env-file-if-exists=.env tests/retention.integration.js"
   },
   "dependencies": {
     "bcrypt": "6.0.0",

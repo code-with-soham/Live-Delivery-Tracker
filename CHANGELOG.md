@@ -1,6 +1,10 @@
 # Changelog
 All meaningful changes listed here. Proposed docs versions distinct from implemented app release.
 
+## Unreleased - Day 4 database foundation
+
+- Added the Atlas connection lifecycle, five Mongoose models and explicit index initialization and verification. Exercised commit, rollback, duplicate-key atomicity, geospatial lookup and asynchronous TTL deletion on isolated fixtures. [Day 4 review](docs/DAY_04_REVIEW.md)
+
 ## Unreleased - Day 3 foundation
 - Added the React/Vite/Tailwind shell, local Express listener and two smoke tests. Recovered the scaffold into one Git repository with npm workspaces, one lockfile and root development and CI commands. Verified a clean install, OpenAPI and project contracts, lint, formatting, tests, build and npm audit. See the [Day 3 review](docs/DAY_03_REVIEW.md).
 

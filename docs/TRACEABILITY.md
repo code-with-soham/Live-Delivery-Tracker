@@ -1,6 +1,6 @@
 # Requirements traceability and release evidence
 
-**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
 
 
 All rows initially Planned; test IDs map to TESTING.md. Update status and evidence links only after actual execution.
@@ -36,3 +36,5 @@ The [Day 1 review](DAY_01_REVIEW.md) maps approved negative cases to existing re
 | NFR-07 | D3, D28–D30 | Foundation CI, T30,T35 | In progress. [D3 clean install, contracts, lint, format, tests and build](DAY_03_REVIEW.md) verified locally. Hosted CI, release and E2E evidence pending. |
 
 Evidence column should be appended with commit/PR and redacted test report. Status: Planned / In progress / Blocked / Implemented-unverified / Verified. No release unless all P0 and required P1 pass or explicitly approved optional waiver; security/consistency unwaivable.
+
+D04 database infrastructure is verified for FR-01, FR-06, FR-07, FR-13, FR-14 and NFR-07 prerequisites. Schema, index, TTL and atomicity evidence supports T02, T10, T12–T14, T24 and T31. Their full API, race, sampling and authorization cases remain planned. [Day 4 evidence](DAY_04_REVIEW.md)

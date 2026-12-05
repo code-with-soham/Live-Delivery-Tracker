@@ -1,10 +1,10 @@
 # Living project status and session log
 
-**Baseline:** 0.2.0 | Approved specification | Day 3 foundation verified locally
+**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified on Atlas
 
 
 ## Current snapshot
-Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 passed its local acceptance checklist on an isolated clean install. Git is initialized on main. Hosted CI awaits a reviewed commit and push.
+Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 passed its local acceptance checklist on an isolated clean install. Day 4 verified five database models, index metadata and transaction outcomes on isolated Atlas. Hosted CI was not run in the Day 4 session.
 
 | Gate | Status | Evidence / next action |
 |---|---|---|
@@ -19,7 +19,7 @@ Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 p
 - [x] D01 - Verified. Maintainer approved the recorded review.
 - [x] D02 - Verified for documentation and contract examples. See Session 002.
 - [x] D03 - Verified locally. See [Day 3 review](DAY_03_REVIEW.md) and Session 004.
-- [ ] D04 — Planned; see IMPLEMENTATION.md
+- [x] D04 — Verified on the isolated Atlas development replica set. See [Day 4 review](DAY_04_REVIEW.md).
 - [ ] D05 — Planned; see IMPLEMENTATION.md
 - [ ] D06 — Planned; see IMPLEMENTATION.md
 - [ ] D07 — Planned; see IMPLEMENTATION.md
@@ -77,3 +77,7 @@ Commands and results:
 ## Session 004 - 2026-12-04, Day 3 recovery
 
 Recovered the original brief and preserved the client and server scaffolds. Initialized Git on main, consolidated the workspaces, set the tested npm pin, and completed formatting, CI and OpenAPI validation. The clean candidate passed install, contract, lint, format, both smoke tests and build. Final npm audit found zero known vulnerabilities. The [review](DAY_03_REVIEW.md) records commands, earlier failures, tool versions and remaining external checks. NFR-07 foundation only. Hosted CI awaits publication. D4 is planned and G1 is in progress. docs checked; no contract changes
+
+## Session 005 - 2026-12-05, Day 4 database foundation
+
+Verified the isolated Atlas database, five models, 17 declared indexes plus five default indexes, two-collection commit, explicit abort, duplicate-key rollback, isolated cleanup and TTL deletion. The clean install and offline gates passed. The first live run's cleanup verification failed on an unsupported Atlas catalog filter. Readback confirmed cleanup and the revised suite passed. G1 remains in progress. Day 5 requires a separate instruction. See [Day 4 review](DAY_04_REVIEW.md) for exact commands, counts and limitations. docs checked; no contract changes

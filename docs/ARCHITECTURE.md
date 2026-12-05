@@ -1,6 +1,6 @@
 # System architecture and module boundaries
 
-**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
 
 
 The client and server are private ESM workspace packages. Day 3 implements the rendering shell and loopback listener. The flows below describe subsequent milestones.
@@ -74,3 +74,7 @@ flowchart LR
  B --> H[Health + readiness]
 ```
 Dependency direction: UI -> client APIs -> routes -> services -> models. Socket handlers -> same services. Domain state table independent of transport. See DATABASE, API, REALTIME and STATE_MACHINE. No worker, Redis or native mobile requirement for baseline.
+
+## Database lifecycle
+
+Day 4 commands own a single Mongoose connection in server/src/config/db.js. Opening and closing serialize within a process. Reusing the same URI returns the active connection. Connection selection, pool waits and socket inactivity have finite timeouts. Startup checks replica-set and session metadata, disables query buffering and automatic index creation, and maps errors to credential-free messages. CLI entry points release the connection in finally. The Day 3 HTTP smoke listener runs independently. Day 5 owns application startup and readiness.

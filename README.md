@@ -1,6 +1,6 @@
 # Live Delivery Tracker
 
-Live Delivery Tracker is a MERN delivery-tracking project. The Day 3 foundation includes a React/Vite shell and a local Express listener. Delivery features begin in later slices.
+Live Delivery Tracker is a MERN delivery-tracking project. The Day 3 foundation includes a React/Vite shell and a local Express listener. The Day 4 database foundation includes five Mongoose models and verified Atlas indexes and transactions. Delivery features begin in later slices.
 
 ## Start here
 1. Read [PRD](docs/PRD.md), [source review](docs/SOURCE_REVIEW.md), and [decisions](docs/DECISIONS.md). Baseline 0.2.0 records the approved Day 1 decisions.
@@ -20,11 +20,15 @@ Use Node 22.20.0, npm 11.4.1 and PowerShell 7.4+ from the repository root. The [
 | `npm run lint` | Check JavaScript in both packages |
 | `npm run format` / `npm run format:check` | Write or check formatting for scaffold files |
 | `npm run contracts:check` | Validate OpenAPI 3.1 and run the Day 2 examples and inventory checks |
-| `npm test` | Run the client rendering and server HTTP smoke tests |
+| `npm test` | Run client and server smoke tests plus offline model and configuration tests |
 | `npm run build` | Build client/dist and syntax-check the server entry files |
 | `npm start -w server` | Run the server without watch mode |
+| `npm run db:indexes` | Create missing collections and declared indexes on the development replica set, then verify metadata |
+| `npm run db:verify` | Read deployment and index metadata |
+| `npm run test:db` | Run isolated database, geospatial, uniqueness and transaction checks |
+| `npm run test:db:ttl` | Observe asynchronous expiration using backdated and fresh synthetic records |
 
-See the [dependency matrix](docs/DEPENDENCIES.md) and [Day 3 review](docs/DAY_03_REVIEW.md).
+See the [Day 4 database review](docs/DAY_04_REVIEW.md), [dependency matrix](docs/DEPENDENCIES.md) and [Day 3 review](docs/DAY_03_REVIEW.md).
 
 ## Documentation map
 | Document | Purpose |

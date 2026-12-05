@@ -21,7 +21,11 @@
     "format:check": "prettier --check package.json \".github/workflows/*.yml\" \"{client,server}/**/*.{js,json,css,html}\"",
     "contracts:check": "redocly lint --extends=spec docs/contracts/openapi.json && pwsh -NoProfile -File docs/contracts/check-day2.ps1",
     "test": "npm test --workspaces",
-    "build": "npm run build --workspaces"
+    "build": "npm run build --workspaces",
+    "db:indexes": "npm run db:indexes -w server",
+    "db:verify": "npm run db:verify -w server",
+    "test:db": "npm run test:db -w server",
+    "test:db:ttl": "npm run test:db:ttl -w server"
   },
   "devDependencies": {
     "@redocly/cli": "2.87.0",

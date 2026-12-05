@@ -1,6 +1,6 @@
 # Deployment, configuration and rollback
 
-**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
 
 
 Proposed topology per handbook: Vercel static Vite SPA, Render single always-at-most-one active backend instance, Atlas replica-set cluster; local replica-set fallback required. No paid service assumed; current availability, quotas, sleep, network egress and plan terms must be verified before D29. No deployment performed. Keep static frontend separate from long-lived Socket.IO; do not host the stateful server in short-lived functions.
@@ -12,3 +12,5 @@ Atlas: dedicated db user minimal access, restrict allowed IPs where feasible, co
 Smoke: open three browser profiles; verify registration is closed and seeded synthetic accounts can log in, online GPS permission over HTTPS, order dispatch, valid socket connection, real-time marker, disconnect/reconnect, terminal cleanup, no wrong-room disclosure; verify direct SPA route, browser console, mobile layout, stale/cold start UX. Record actual endpoints and timestamp, no secrets. Cold-start duration varies; show waking service and backoff, not exact promise. Cloud is optional; local replica-set clean-clone demo is required.
 
 Rollback: stop new deploy, revert to last known commit/image, ensure DB schema backward compatibility before roll back, forward-fix incompatible migrations, never blindly drop indexes or restore DB. Verify /ready, smoke workflow and no pending orphan reservations. Record incident. Local fallback: follow SETUP using replica set; not standalone Mongo. Document provider terms checked and actual deployment status in PROGRESS.
+
+Day 4 exercised the existing isolated Atlas database from the development machine. Development commands and required permissions are in [SETUP](SETUP.md). Application hosting, production migration and readiness remain later milestones.
