@@ -1,0 +1,37 @@
+# Data model, indexes and transactional invariants
+
+**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+
+
+All IDs ObjectId in DB; wire strings. Dates BSON UTC; wire ISO 8601. GeoJSON Point `coordinates:[longitude,latitude]`; exactly two finite numbers, longitude [-180,180], latitude [-90,90]. Reusable strict schema for all points; no fabricated [0,0] defaults. `null`/absent location until consent and valid fix; exclude absent from geo search. Mongoose schema validation plus strict Zod input. API named latitude/longitude; Leaflet [latitude,longitude].
+
+```mermaid
+erDiagram
+ USERS ||--o| DELIVERY_PARTNERS : profile
+ USERS ||--o{ ORDERS : owns
+ DELIVERY_PARTNERS o|--o{ ORDERS : assigned
+ ORDERS ||--o{ LOCATION_HISTORY : trail
+ USERS ||--o{ NOTIFICATIONS : receives
+ ORDERS ||--o{ NOTIFICATIONS : triggers
+```
+| Collection | Fields (required unless marked ?) | Constraints/indexes |
+|---|---|---|
+| users | name, email normalized, passwordHash, role, isActive, createdAt, updatedAt | unique email, role; passwordHash select:false; role customer/partner/admin |
+| deliveryPartners | userId, vehicleType, isOnline=false, isAvailable=false, activeOrderId?, location?, lastSampleAt?, lastLocationAt?, lastAccuracyMeters?, consentAt?, lastGpsAcceptedAt? | unique userId; location 2dsphere; isOnline/isAvailable/lastLocationAt; unique partial activeOrderId where ObjectId |
+| orders | customerId, partnerId?, pickupAddress, dropoffAddress, pickupLocation, dropoffLocation, packageNotes?, status, statusHistory[], version=0, assignmentEpoch=0, trackingSeq=0, latestLocation?, offerExpiresAt?, isActiveAssignment=false, createKey, createRequestHash, rejectedPartnerIds[], createdAt, updatedAt | unique (customerId,createKey); unique partial partnerId where isActiveAssignment=true; customerId/createdAt; partnerId/status; status/createdAt; status/offerExpiresAt |
+| locationHistory | orderId, partnerId, assignmentEpoch, trackingSeq, location, accuracyMeters, sampleAt, recordedAt | unique (orderId,trackingSeq); orderId/recordedAt; single-field TTL recordedAt 604800s |
+| notifications | userId, orderId, version, type, message, isRead=false, createdAt, updatedAt | unique (userId,orderId,version,type); userId/isRead/createdAt |
+
+Order `statusHistory` entry: status, from?, operation, assignmentEpoch, changedBy (userId or null for system), timestamp, note?; append on lifecycle mutation only; cap transition retries through max 20 assignments per order (count committed PENDING-to-ASSIGNED entries in the same transaction; otherwise explicit cancel/new order), not silent truncation. `latestLocation`: latitude/longitude converted to GeoJSON internally, accuracy, sampleAt, receivedAt, assignmentEpoch, trackingSeq. Snapshot only current assignment; remove on release/terminal; trail separate. Customer can read historic order-specific trail for 7 days from recordedAt (including prior accepted segments) but not current partner profile; filter by age at read regardless of delayed TTL. Order retains past partnerId on terminal for history; unassign clears it, partner history uses statusHistory assignment metadata (record affected partnerId and the association’s epoch on assign and release, even when the order epoch advances). Pair entries by assignment epoch for former-partner history. Derive release outcome from operation and terminal state. No raw GPS in history entries or notifications.
+
+## Invariants
+1. `activeOrderId != null` implies unavailable, reserved order same partner and `isActiveAssignment=true`. `isAvailable=true` only if online, no reservation, consent, fresh valid location at query time. Availability flag is intent/eligibility hint; freshness checked always.
+2. Reserved states ASSIGNED/ACCEPTED/PICKED_UP/IN_TRANSIT/ARRIVING; terminal and PENDING not reserved. Terminal releases reservation, clears order snapshot, clears partner location; retain consent if online, clear location/lastSampleAt/lastLocationAt/lastAccuracyMeters, set available=false until next fresh idle fix. Offline clears location and consent. No stale prior-job position used for new assignment.
+3. All lifecycle mutations CAS on version and expected state; increment version once. Every assignment/unassign increments epoch; GPS increments trackingSeq only (never reset sequence); terminal invalidates active epoch. One live reservation per order and partner; notifications inserted in same transaction.
+4. `lastLocationAt` is server receipt, `lastSampleAt` client sample. GPS limit uses server `lastGpsAcceptedAt` persisted across reconnect and transport, even release. Validate timestamps separately. History stored on first point for epoch, then both movement and time thresholds; history sampling inside serialized GPS transaction, query latest trail for epoch; do not store every ping. Apply 7-day cutoff, TTL cleanup asynchronous.
+
+## Geospatial query
+Use `$near` on indexed location with GeoJSON $geometry, $maxDistance in metres; filters online, available, activeOrderId null, consent, `lastLocationAt >= now-120000`, accuracy <=250. Limit 5 default for dispatch candidates (max 50 nearby list). Derive pickup coordinates from stored order for assignment. Recheck all predicates and distance after claim candidate read inside transaction. Compute displayed Haversine distance; not road distance. Avoid promising complexity without explain/benchmark. Verify index and execution with representative fixtures.
+
+## Lifecycle operations
+Register partner + profile transactionally. Assignment, rejection, admin unassignment, terminal and notifications use transaction. GPS active update order+partner+trail in transaction with CAS epoch, status and monotonic sample. Use driver retry semantics, never parallel operations in a transaction; post-commit publish only. Local and test DB must be replica set. Verify named indexes with explicit non-destructive migration and readiness; never blindly sync/drop indexes in production. Seed synthetic customers/partners/admin using environment only; test TTL config/read cutoff without waiting seven days. Backups/restore rehearsed before real deployment.

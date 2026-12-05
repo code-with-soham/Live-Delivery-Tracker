@@ -1,0 +1,31 @@
+{
+  "name": "live-delivery-tracker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": "22.20.0",
+    "npm": "11.4.1"
+  },
+  "packageManager": "npm@11.4.1",
+  "scripts": {
+    "dev": "concurrently --kill-others \"npm:dev:client\" \"npm:dev:server\"",
+    "dev:client": "npm run dev -w client",
+    "dev:server": "npm run dev -w server",
+    "lint": "npm run lint --workspaces",
+    "format": "prettier --write package.json \".github/workflows/*.yml\" \"{client,server}/**/*.{js,json,css,html}\"",
+    "format:check": "prettier --check package.json \".github/workflows/*.yml\" \"{client,server}/**/*.{js,json,css,html}\"",
+    "contracts:check": "redocly lint --extends=spec docs/contracts/openapi.json && pwsh -NoProfile -File docs/contracts/check-day2.ps1",
+    "test": "npm test --workspaces",
+    "build": "npm run build --workspaces"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.87.0",
+    "concurrently": "10.1.0",
+    "prettier": "3.10.2"
+  }
+}

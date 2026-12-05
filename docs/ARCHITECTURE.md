@@ -1,0 +1,76 @@
+# System architecture and module boundaries
+
+**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+
+
+The client and server are private ESM workspace packages. Day 3 implements the rendering shell and loopback listener. The flows below describe subsequent milestones.
+
+## High-level context
+```mermaid
+flowchart LR
+ C[Customer SPA] -->|HTTPS / Socket.IO| S[Node HTTP server]
+ P[Partner SPA / browser GPS] --> S
+ A[Admin SPA] --> S
+ S --> H[Express REST controllers]
+ S --> W[Socket handlers]
+ H --> D[Shared domain services]
+ W --> D
+ D --> M[(MongoDB replica set)]
+ C --> T[Map tiles]
+ A --> T
+ P --> T
+```
+Client: protected role routes, API wrappers, socket context, tracking hook, map presentation. Server: config, schema/validators, auth/RBAC, order, partner, assignment, state, GPS, notification services; routes/controllers map errors; sockets validate events and invoke services; jobs monitor assignment expiry and readiness. No direct model writes from controller/socket apart from isolated read services. `app.js` testable without listener; `server.js` attaches Socket.IO on same HTTP server and starts jobs after readiness. MongoDB is durable truth, sockets best-effort transport. Map tiles fetched by browser; coordinates not sent to routing vendors.
+
+## Dispatch consistency
+```mermaid
+sequenceDiagram
+ participant A as Admin
+ participant S as Assignment service
+ participant M as MongoDB
+ A->>S: Assign order with expectedVersion
+ S->>M: Nearby candidates outside transaction
+ S->>M: Transaction: conditional partner claim + order CAS + notifications
+ alt Commit
+ M-->>S: Committed order
+ S-->>A: 200 assignment
+ S-->>A: Post-commit event / durable refetch
+ else Conflict
+ M-->>S: Abort / retry bounded
+ S-->>A: 404 no candidate or 409 conflict
+ end
+```
+Candidate query is not reservation. Transaction conditional predicates include pending status/version, fresh online eligible partner with no active order. Inside transaction read then update linked docs; retry transient transaction errors via driver, do not emit within callback. Explicit manual partner must pass same eligibility and radius. Unique active order reservation backstop. No partial writes on abort. State transitions/notifications/partner release same transaction. Unknown commit result: resolve through idempotency/committed state; never send a second assignment blindly.
+
+## GPS & ordering
+```mermaid
+flowchart TD
+ G[watchPosition / simulator] --> V[Check byte limit and identity]
+ V --> L[Count attempt then validate fix]
+ L --> O[Per-order serialized operation]
+ O --> B[Transaction / CAS on active assignment epoch]
+ B --> M[(Partner + Order snapshot + optional trail)]
+ M --> E[After commit emit to authorized delivery room]
+ E --> R[Monotonic reducer and Leaflet marker]
+```
+Idle GPS writes partner only, not rooms; all idle claims share partner-write contention and eligibility check. Active GPS updates partner and order snapshot within one transaction; order version only lifecycle, trackingSeq per order monotonic; all writes contend on order and verify epoch/status. Server checks auth and active session at action; serialize join, lifecycle mutation and GPS publication per order in single process. Count attempts synchronously and release admission before waiting for the order queue. One queue per order covers every lifecycle writer (including expiry), join and active GPS through commit, publish and eviction. Recheck user, token expiry, state and epoch at execution. Allow 32 waiting per order and 1024 waiting globally. Reject excess or waits beyond 4 seconds with SERVICE_UNAVAILABLE before starting work. Remove expired waiters and empty queues. A wait timeout never cancels an in-flight commit. Join inside order lock: verify state, join room, read snapshot, ack; attach listener before join, discard lower seq/version; if terminal, deny join with INACTIVE_TRACKING and let the client refetch detail. Terminal transition committed, emit safe status, evict, no subsequent GPS emit. If process crashes after commit before emit, reconnect/periodic REST reconciliation recovers. No outbox in MVP; notifications persisted atomically. Single-instance only; distributed locks/outbox/fencing and adapter required before scale-out.
+
+## Auth flow
+```mermaid
+flowchart LR
+ X[Credentials] --> H[Validate + bcrypt]
+ H --> J[Signed JWT]
+ J --> A[REST / handshake verifies issuer audience exp]
+ A --> B[Load active user + role]
+ B --> C[Resource ownership + state]
+ C --> D[Service]
+```
+## Deployment and recovery
+```mermaid
+flowchart LR
+ F[Vercel static SPA / local Vite] -->|HTTPS WSS| B[Render single instance / local Node]
+ B --> M[(Atlas / local replica set)]
+ F --> O[Permitted OSM tiles]
+ B --> H[Health + readiness]
+```
+Dependency direction: UI -> client APIs -> routes -> services -> models. Socket handlers -> same services. Domain state table independent of transport. See DATABASE, API, REALTIME and STATE_MACHINE. No worker, Redis or native mobile requirement for baseline.

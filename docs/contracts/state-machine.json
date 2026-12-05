@@ -1,0 +1,178 @@
+{
+  "version": "0.2.0",
+  "states": [
+    "PENDING",
+    "ASSIGNED",
+    "ACCEPTED",
+    "PICKED_UP",
+    "IN_TRANSIT",
+    "ARRIVING",
+    "DELIVERED",
+    "CANCELLED",
+    "FAILED"
+  ],
+  "initial": "PENDING",
+  "reserved": [
+    "ASSIGNED",
+    "ACCEPTED",
+    "PICKED_UP",
+    "IN_TRANSIT",
+    "ARRIVING"
+  ],
+  "live": [
+    "ACCEPTED",
+    "PICKED_UP",
+    "IN_TRANSIT",
+    "ARRIVING"
+  ],
+  "terminal": [
+    "DELIVERED",
+    "CANCELLED",
+    "FAILED"
+  ],
+  "transitions": [
+    {
+      "from": "PENDING",
+      "to": "ASSIGNED",
+      "actors": [
+        "admin"
+      ],
+      "operation": "assign"
+    },
+    {
+      "from": "PENDING",
+      "to": "CANCELLED",
+      "actors": [
+        "customer_owner",
+        "admin"
+      ],
+      "operation": "cancel"
+    },
+    {
+      "from": "ASSIGNED",
+      "to": "ACCEPTED",
+      "actors": [
+        "assigned_partner"
+      ],
+      "operation": "status"
+    },
+    {
+      "from": "ASSIGNED",
+      "to": "PENDING",
+      "actors": [
+        "assigned_partner"
+      ],
+      "operation": "reject"
+    },
+    {
+      "from": "ASSIGNED",
+      "to": "PENDING",
+      "actors": [
+        "admin"
+      ],
+      "operation": "unassign"
+    },
+    {
+      "from": "ASSIGNED",
+      "to": "PENDING",
+      "actors": [
+        "system"
+      ],
+      "operation": "expire"
+    },
+    {
+      "from": "ASSIGNED",
+      "to": "CANCELLED",
+      "actors": [
+        "customer_owner",
+        "admin"
+      ],
+      "operation": "cancel"
+    },
+    {
+      "from": "ACCEPTED",
+      "to": "PICKED_UP",
+      "actors": [
+        "assigned_partner"
+      ],
+      "operation": "status"
+    },
+    {
+      "from": "ACCEPTED",
+      "to": "CANCELLED",
+      "actors": [
+        "admin"
+      ],
+      "operation": "cancel"
+    },
+    {
+      "from": "ACCEPTED",
+      "to": "PENDING",
+      "actors": [
+        "admin"
+      ],
+      "operation": "unassign"
+    },
+    {
+      "from": "PICKED_UP",
+      "to": "IN_TRANSIT",
+      "actors": [
+        "assigned_partner"
+      ],
+      "operation": "status"
+    },
+    {
+      "from": "PICKED_UP",
+      "to": "FAILED",
+      "actors": [
+        "assigned_partner",
+        "admin"
+      ],
+      "operation": "fail"
+    },
+    {
+      "from": "IN_TRANSIT",
+      "to": "ARRIVING",
+      "actors": [
+        "assigned_partner"
+      ],
+      "operation": "status"
+    },
+    {
+      "from": "IN_TRANSIT",
+      "to": "DELIVERED",
+      "actors": [
+        "assigned_partner"
+      ],
+      "operation": "status"
+    },
+    {
+      "from": "IN_TRANSIT",
+      "to": "FAILED",
+      "actors": [
+        "assigned_partner",
+        "admin"
+      ],
+      "operation": "fail"
+    },
+    {
+      "from": "ARRIVING",
+      "to": "DELIVERED",
+      "actors": [
+        "assigned_partner"
+      ],
+      "operation": "status"
+    },
+    {
+      "from": "ARRIVING",
+      "to": "FAILED",
+      "actors": [
+        "assigned_partner",
+        "admin"
+      ],
+      "operation": "fail"
+    }
+  ],
+  "note": "Operation fail means partner status FAILED or admin fail endpoint. Additional reason/expiry/version/ownership rules in STATE_MACHINE.md.",
+  "maxAssignmentsPerOrder": 20
+}

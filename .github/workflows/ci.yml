@@ -1,0 +1,20 @@
+name: Foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm install --global npm@11.4.1
+      - run: npm ci
+      - run: npm run contracts:check
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build

@@ -1,0 +1,22 @@
+# Debugging and incident playbook
+
+**Baseline:** 0.1.0 · 2026-12-02 · Proposed, not implemented
+
+
+Method: reproduce with synthetic fixture, record exact command/error/version and correlation ID, isolate layer (UI/HTTP/socket/service/DB/vendor), inspect minimal logs without tokens/GPS, create failing test, fix smallest issue, rerun, update progress/changelog and regression case. Avoid deleting DB or broad refactors to make error disappear.
+
+| Symptom | Check sequence | Safe action |
+|---|---|---|
+| Mongo connection fails | URI redacted, network, primary/replica status, user roles | fix host/credential config, readiness false; no fallback to standalone |
+| Nearby query empty | 2dsphere index, GeoJSON order, actual radius in metres, freshness/accuracy/online/available | inspect synthetic fixture and explain; don't relax eligibility to mask bug |
+| Duplicate assignment/orphan | transaction boundaries, conditional predicates, unique indexes, error retry | disable dispatch until fixed; invariant report; controlled repair only on approval |
+| 401/403 | token exp/issuer/aud, DB role/isActive, partner profile userId vs _id | re-login, correct ownership fixture; never bypass checks |
+| Socket 400/connect_error | origin/URL, same HTTP listener, version/proxy/path, auth | fix exact origin and token; inspect Network WS/polling |
+| Marker frozen | active state, epoch, ack/error, receipt age, room join, seq, watcher permission | resync REST; keep stale label; no fake GPS |
+| Map blank | Leaflet CSS, height, tile response/CSP, icons | preserve text info; use permitted tile provider |
+| GPS rejected | rate floor across transports, sample skew, accuracy, speed | simulator interpolation and fresh fix; no production bypass |
+| Terminal marker remains | commit -> status -> eviction, version reducer, reconciliation poll | add T25 regression, clear marker on state |
+| DB unavailable | readiness, driver timeout, redacted status | fail closed 503; reconnect and durable resync |
+| Cloud cold start | provider sleep/status, health, origin, logs | bounded retry/waking banner; local fallback |
+
+Incident handling: if cross-order leak or inconsistent reservation, stop demo/disable affected endpoint, preserve redacted evidence, rotate exposed secrets, fix and test, document root cause and recovery. Do not restore real personal trails to public demos. Postmortem: impact, timeline, root cause, contributing factors, fix, prevention, tests, owner. No fabricated results.

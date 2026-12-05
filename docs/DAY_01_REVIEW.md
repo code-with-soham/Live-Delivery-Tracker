@@ -1,0 +1,43 @@
+# Day 1 engineering review
+
+2026-12-04 · Baseline 0.1.0 · G0 in progress · Maintainer approval pending
+
+Reviewed AGENTS.md, README.md and all 32 existing files under docs/, including the contracts, ADR, templates and 30-day plan. The local documentation folder has no Git metadata, application manifests or lockfiles. GitHub's README lookup for code-with-soham/Live-Delivery-Tracker reported an empty repository. The review applies to the local files. No remote publication or database inspection was needed.
+
+## Architecture assessment
+
+Retain the proposed single-process ESM modular monolith. Express and Socket.IO should call the same active-GPS service. MongoDB owns order, reservation, trail and notification state. React/Leaflet renders the latest authorized snapshot and reconciles after reconnect. Version protects lifecycle writes, assignmentEpoch identifies the current assignment, and trackingSeq orders fixes without making every GPS ping invalidate a lifecycle request.
+
+A nearby result can become stale before dispatch. Rechecking eligibility and conditionally writing both the order and partner inside one replica-set transaction prevents two dispatchers from reserving the same partner. The per-order queue solves a different problem. It must cover commit through publication and room eviction so an old fix cannot be published after a terminal transition. Every writer, including the expiry sweeper, must follow the same ordering. A crash after commit can lose a notification event. The durable notification and snapshot let the client recover. Keep one serving process even during a rollout.
+
+## Findings and proposed decisions
+
+| ID | Evidence and consequence | Proposed resolution and acceptance case |
+|---|---|---|
+| R1 · privacy | API and SECURITY restrict former partners to their own past association. OpenAPI returns OrderSummary for partner history, including partnerId, both address fields and current order status. The reject response also returns Order after the caller relinquishes the job. A serializer using the current document can expose a successor or later job details. | Approve an allowlist for a former partner's summary and a minimal release acknowledgement. Project from the caller's historical assignment. Test A rejects, B accepts, A fetches history and detail. Assert no B identity, current GPS or later activity and deny full detail. FR-02/04, T04/T07. |
+| R2 · join contract | REALTIME promises terminal status on INACTIVE_TRACKING. The socket join error schema has no status field. T18 combines an unauthorized join and an authorized ASSIGNED join with different disclosure rules. PENDING subscription behavior is unspecified. | Approve a state/actor matrix. Recommend generic forbidden error for another customer, status-only success for an entitled ASSIGNED viewer, and an inactive error with authorized REST detail refetch for PENDING/terminal. Verify no room membership on denied joins and null GPS before acceptance. FR-10/11, T18/T23/T25. |
+| R3 · concurrency | The ARCHITECTURE GPS diagram places partner serialization before order serialization. Its prose forbids holding a partner lock while waiting for an order. Implementing the two paths literally can deadlock or leave queued work running under stale authority. | Count attempts without holding a partner lock across an await. Serialize by order through emit/eviction, then use transactional predicates for partner and order writes. Specify queue capacity, timeout, overflow response, cleanup and auth/expiry recheck when work starts. Race GPS, expiry, dispatch and joins. Assert bounded completion and zero stale writes/emits. FR-07/09/10, T12/T22/T25. |
+| R4 · GPS admission | Availability online includes a fix. REALTIME names idle and active ingestion for shared limits but leaves repeated online calls and malformed attempts ambiguous. Resetting timestamp or rate state via availability changes would undermine dispatch freshness. | Route every fix-bearing path through common admission. Preserve persisted acceptance floor across offline/online, release and reconnect. Specify repeated online semantics and bound malformed traffic before queueing. Test alternating availability, idle, active REST and socket submissions. FR-05/09, T08/T09/T22. |
+| R5 · authorization | SECURITY specifies 403 for an existing forbidden order and 404 for a missing one while also limiting enumeration. REALTIME allows out-of-band deactivation to take up to 15 seconds to propagate to passive room recipients. | Decide whether object existence and the 15-second passive receive window are acceptable for the private demo. Recommend indistinguishable missing/foreign detail responses and explicitly bounded revocation for existing subscribers. Test read, join and passive receipt separately. FR-02/10, T04/T18/T20. |
+| R6 · dispatch limit | DATABASE caps assignments at 20. Rejected partner IDs cannot count all offers because manual unassignment can repeat a partner. The public contract lacks a stable outcome for exhausting the cap. | Count successful assignment transitions within the reservation transaction. Specify the conflict code and customer/admin recovery. Race attempts for the last slot, then verify cancellation remains possible. FR-07/16, T12/T15. |
+
+## Roadmap and approval gates
+
+- D1 records the review. D2 should reconcile R1–R6 against prose and JSON after maintainer decisions, with example responses and negative cases. G0 remains open until both agree.
+- D8 promises cancellation before D10 implements its transition table and D12–13 implement reservation release. Limit D8 verification to PENDING cancellation. Defer reserved-state cancellation to the transaction slice or bring those prerequisites forward.
+- D14 promises a full REST workflow before the D16 active GPS service exists. Scope D14 to lifecycle REST, then verify the REST GPS fallback alongside socket parity at D16–18. D16 also needs the same order queue used by earlier lifecycle writers.
+- D14 should exercise T12–T14 on a replica set. D18 should exercise T18/T22/T23/T25, including disconnect between commit and emit. D27–30 retain the full race, load, clean-clone and release gates. The 30 days remain estimates.
+
+Maintainer decisions before G0 closes: accept or amend ADR-001–011, including single-instance deployment, replica-set transactions, two-hour sessionStorage bearer tokens, seven-day owner/admin replay including prior accepted segments, and manual custody recovery after pickup. Choose private synthetic demo or public registration, and how that choice is enforced at registration. Approve the disclosure and behavior choices above before revising wire contracts. Before D3 select supported Node/package pins and local replica set or isolated Atlas. D4 must demonstrate transactions on that target. Hosting and quota verification can wait until D29.
+
+## Evidence
+
+PowerShell inspection covered the documentation tree. Static checks parsed all four JSON files, resolved 196 local references, counted 26 unique REST operations, seven socket events, nine states and 17 actor/operation transition records, and checked transition endpoints and absence of outgoing terminal transitions. The exact command follows.
+
+```powershell
+node -e "const fs=require('node:fs'), dir='docs/contracts/', names=fs.readdirSync(dir), docs=names.map(n=>JSON.parse(fs.readFileSync(dir+n))); let refs=0; for(const d of docs) for(const m of JSON.stringify(d).matchAll(/\x22\u0024ref\x22:\x22#\/([^\x22]+)\x22/g)){if(m[1].split('/').reduce((p,k)=>p?.[k],d)===undefined)throw Error(m[1]);refs++} const [g,a,s,t]=docs; const ops=Object.values(a.paths).flatMap(Object.values), ids=new Set(ops.map(o=>o.operationId)); if(ids.size!==ops.length||t.transitions.some(x=>!t.states.includes(x.from)||!t.states.includes(x.to)||t.terminal.includes(x.from)))throw Error('invalid inventory'); console.log(names.length,'JSON files,',refs,'local references,',ids.size,'operations,',Object.keys(s.events).length,'events,',t.states.length,'states,',t.transitions.length,'transition rules')"
+```
+
+`git status --short --branch` and `git remote -v` both reported no Git repository. `git ls-remote --symref https://github.com/code-with-soham/Live-Delivery-Tracker HEAD` failed DNS resolution. The separate GitHub API README lookup returned 404 with “This repository is empty.” No Git diff or commit SHA is available.
+
+Static checks cover document structure only. Formal OpenAPI lint, runtime contract validation, application lint/build, race, security and E2E tests were not run. No validator, package scripts, application or test fixtures are provided in the baseline. The proposed cases above remain unexecuted.

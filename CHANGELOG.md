@@ -1,0 +1,17 @@
+# Changelog
+All meaningful changes listed here. Proposed docs versions distinct from implemented app release.
+
+## Unreleased - Day 3 foundation
+- Added the React/Vite/Tailwind shell, local Express listener and two smoke tests. Recovered the scaffold into one Git repository with npm workspaces, one lockfile and root development and CI commands. Verified a clean install, OpenAPI and project contracts, lint, formatting, tests, build and npm audit. See the [Day 3 review](docs/DAY_03_REVIEW.md).
+
+## 0.2.0 - 2026-12-04 (approved pre-implementation contracts)
+- Accepted ADR-001 through ADR-011. Changed partner history fields and filter, rejection acknowledgement, join outcomes and order disclosure. Specified private demo registration, GPS admission, queue limits and assignment cap. Updated roadmap dependencies. Static contract evidence is in docs/PROGRESS.md.
+
+## Day 1 review - 2026-12-04
+- Recorded the [Day 1 architecture and roadmap review](docs/DAY_01_REVIEW.md), six open findings, approval gates and static contract inventory. Synchronized progress and traceability. Baseline wire contracts remain proposed.
+
+## 0.1.0 — 2026-12-02 (documentation baseline)
+- Added PRD, design, architecture, database, REST/socket/state/GPS contracts, security and lifecycle rules.
+- Added 30-day roadmap, test matrix, setup/deployment/operations, AI instructions and living documentation workflow.
+- Resolved handbook ambiguity with proposed transaction, privacy, auth, idle GPS and versioning decisions; awaiting maintainer approval.
+- No application implementation, benchmark, runtime tests or deployment.

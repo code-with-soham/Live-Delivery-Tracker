@@ -1,0 +1,79 @@
+# Living project status and session log
+
+**Baseline:** 0.2.0 | Approved specification | Day 3 foundation verified locally
+
+
+## Current snapshot
+Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 passed its local acceptance checklist on an isolated clean install. Git is initialized on main. Hosted CI awaits a reviewed commit and push.
+
+| Gate | Status | Evidence / next action |
+|---|---|---|
+| G0 requirements | Verified (documentation) | Approved decisions and Session 002 contract checks |
+| G1 foundation/auth | In progress | D3–7 |
+| G2 backend | Planned | D8–14 |
+| G3 realtime | Planned | D15–18 |
+| G4 frontend | Planned | D19–26 |
+| G5 release | Planned | D27–30 |
+
+## Day/task tracker
+- [x] D01 - Verified. Maintainer approved the recorded review.
+- [x] D02 - Verified for documentation and contract examples. See Session 002.
+- [x] D03 - Verified locally. See [Day 3 review](DAY_03_REVIEW.md) and Session 004.
+- [ ] D04 — Planned; see IMPLEMENTATION.md
+- [ ] D05 — Planned; see IMPLEMENTATION.md
+- [ ] D06 — Planned; see IMPLEMENTATION.md
+- [ ] D07 — Planned; see IMPLEMENTATION.md
+- [ ] D08 — Planned; see IMPLEMENTATION.md
+- [ ] D09 — Planned; see IMPLEMENTATION.md
+- [ ] D10 — Planned; see IMPLEMENTATION.md
+- [ ] D11 — Planned; see IMPLEMENTATION.md
+- [ ] D12 — Planned; see IMPLEMENTATION.md
+- [ ] D13 — Planned; see IMPLEMENTATION.md
+- [ ] D14 — Planned; see IMPLEMENTATION.md
+- [ ] D15 — Planned; see IMPLEMENTATION.md
+- [ ] D16 — Planned; see IMPLEMENTATION.md
+- [ ] D17 — Planned; see IMPLEMENTATION.md
+- [ ] D18 — Planned; see IMPLEMENTATION.md
+- [ ] D19 — Planned; see IMPLEMENTATION.md
+- [ ] D20 — Planned; see IMPLEMENTATION.md
+- [ ] D21 — Planned; see IMPLEMENTATION.md
+- [ ] D22 — Planned; see IMPLEMENTATION.md
+- [ ] D23 — Planned; see IMPLEMENTATION.md
+- [ ] D24 — Planned; see IMPLEMENTATION.md
+- [ ] D25 — Planned; see IMPLEMENTATION.md
+- [ ] D26 — Planned; see IMPLEMENTATION.md
+- [ ] D27 — Planned; see IMPLEMENTATION.md
+- [ ] D28 — Planned; see IMPLEMENTATION.md
+- [ ] D29 — Planned; see IMPLEMENTATION.md
+- [ ] D30 — Planned; see IMPLEMENTATION.md
+
+## Session 000 — documentation baseline
+- Scope: source review, product requirements, contracts, engineering docs, templates.
+- Evidence: document bundle generated; no runtime commands/tests executed against app.
+- Open decisions: see DECISIONS.md; versions/provider terms unverified.
+- Next: D1 human review and coding agent audit. Append next session using templates/SESSION.md; include commands, actual outcomes, changed docs, unresolved issues and next action.
+
+## Session 001 - 2026-12-04
+
+Day 1 documentation audit. See [review](DAY_01_REVIEW.md) for commands, outcomes, six findings and proposed roadmap gates. Updated PROGRESS, TRACEABILITY and CHANGELOG. Static inventory passed. Runtime checks unavailable in the documentation-only folder. No Git SHA available. G0 awaits maintainer review, then D2 contract reconciliation. docs checked; no contract changes
+
+## Session 002 - Day 2 contract reconciliation
+
+Maintainer approved the Day 1 recommendations. Updated PRD, ADR/decision log, API and socket contracts, GPS/state policies, architecture, data model, security, UX, setup/deployment, roadmap, testing, traceability, README and changelog. R1 through R6 map to the cases in TESTING.md.
+
+Ran `& ./docs/contracts/check-day2.ps1` in PowerShell 7.6.9. Exit 0. All 13 positive/negative schema examples passed, as did JSON parsing, internal reference checks, route bindings, catalog counts (26 operations, seven events, nine states, 17 transition rules) and selected policy assertions. Application lint/build, HTTP/socket integration, concurrency and E2E checks remain unrun because there are no application manifests, handlers or fixtures. Full OpenAPI specification lint was not run. `git status --short --branch` reported no local Git repository. Next: D3 tooling and version pinning.
+
+## Session 003 - Day 3 foundation
+
+Node 22.20.0, npm 11.21.3, Windows. Separate private ESM packages with exact dependencies, lockfiles, ESLint, Vitest, env examples, Express listener, React/Vite/Tailwind shell and GitHub Actions workflow. See SETUP for normal entry points. NFR-07 foundation only; docs checked; no contract changes.
+
+Commands and results:
+- Initial npm 11.4.1 development installs failed with an internal edgesOut resolver error. Installed npm 11.21.3 in ignored local tooling. From each package, used node ../node_modules/tooling/node_modules/npm/bin/npm-cli.js as the npm executable.
+- Both packages: npm ci --strict-peer-deps --no-fund --no-audit, npm run format, npm run lint, npm run test, npm run build, npm ls --depth=0 all exited 0. One client rendering test and one server HTTP test passed. Server build checked syntax; client build emitted HTML, CSS and JS.
+- Vite preview served built HTML and its JS asset over loopback. bcrypt successfully hashed and compared a synthetic fixture despite npm's install-script advisory.
+- & ./docs/contracts/check-day2.ps1 exited 0. Thirteen schema examples plus catalog checks passed.
+- git status --short --branch found no repository; git init -b main returned permission denied creating .git. No commit or push. Hosted CI, DB, E2E and feature tests unrun. Next module: D4 local replica set, transaction smoke and index verification.
+
+## Session 004 - 2026-12-04, Day 3 recovery
+
+Recovered the original brief and preserved the client and server scaffolds. Initialized Git on main, consolidated the workspaces, set the tested npm pin, and completed formatting, CI and OpenAPI validation. The clean candidate passed install, contract, lint, format, both smoke tests and build. Final npm audit found zero known vulnerabilities. The [review](DAY_03_REVIEW.md) records commands, earlier failures, tool versions and remaining external checks. NFR-07 foundation only. Hosted CI awaits publication. D4 is planned and G1 is in progress. docs checked; no contract changes

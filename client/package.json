@@ -1,0 +1,39 @@
+{
+  "name": "live-delivery-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.20.0",
+    "npm": "11.4.1"
+  },
+  "packageManager": "npm@11.4.1",
+  "scripts": {
+    "dev": "vite",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write src tests",
+    "test": "vitest run",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "axios": "1.22.0",
+    "leaflet": "1.9.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-leaflet": "5.0.0",
+    "react-router-dom": "7.18.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "globals": "16.5.0",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.1",
+    "vitest": "4.1.12",
+    "eslint-plugin-react-hooks": "7.1.1"
+  }
+}

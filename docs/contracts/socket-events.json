@@ -1,0 +1,1146 @@
+{
+  "version": "0.2.0",
+  "description": "Event catalog; each payload and ack is JSON Schema 2020-12 using shared $defs; validate individual schemas with catalog defs. Not an AsyncAPI document.",
+  "handshake": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "token"
+    ],
+    "additionalProperties": false
+  },
+  "$defs": {
+    "User": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "customer",
+            "partner",
+            "admin"
+          ]
+        },
+        "isActive": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "isActive"
+      ],
+      "additionalProperties": false
+    },
+    "Partner": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "vehicleType": {
+          "type": "string",
+          "enum": [
+            "bike",
+            "scooter",
+            "car",
+            "van"
+          ]
+        },
+        "isOnline": {
+          "type": "boolean"
+        },
+        "isAvailable": {
+          "type": "boolean"
+        },
+        "activeOrderId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastLocationAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "vehicleType",
+        "isOnline",
+        "isAvailable",
+        "activeOrderId",
+        "lastLocationAt"
+      ],
+      "additionalProperties": false
+    },
+    "Fix": {
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 250
+        },
+        "timestamp": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unix epoch milliseconds; dynamic time window enforced by service"
+        },
+        "speed": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 55
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude",
+        "accuracy",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    },
+    "ActiveFix": {
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "assignmentEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 250
+        },
+        "timestamp": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unix epoch milliseconds; dynamic time window enforced by service"
+        },
+        "speed": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 55
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "orderId",
+        "assignmentEpoch",
+        "latitude",
+        "longitude",
+        "accuracy",
+        "timestamp"
+      ],
+      "additionalProperties": false
+    },
+    "Point": {
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "additionalProperties": false
+    },
+    "Location": {
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 250
+        },
+        "sampleAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "assignmentEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trackingSeq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distanceMeters": {
+          "type": "number",
+          "minimum": 0
+        },
+        "distanceTarget": {
+          "type": "string",
+          "enum": [
+            "PICKUP",
+            "DROPOFF"
+          ]
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude",
+        "accuracy",
+        "sampleAt",
+        "receivedAt",
+        "assignmentEpoch",
+        "trackingSeq",
+        "distanceMeters",
+        "distanceTarget"
+      ],
+      "additionalProperties": false
+    },
+    "StatusEntry": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "ASSIGNED",
+            "ACCEPTED",
+            "PICKED_UP",
+            "IN_TRANSIT",
+            "ARRIVING",
+            "DELIVERED",
+            "CANCELLED",
+            "FAILED"
+          ]
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "ASSIGNED",
+                "ACCEPTED",
+                "PICKED_UP",
+                "IN_TRANSIT",
+                "ARRIVING",
+                "DELIVERED",
+                "CANCELLED",
+                "FAILED"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changedBy": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "partnerId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "from",
+        "changedBy",
+        "partnerId",
+        "timestamp",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "OrderSummary": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "customerId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "partnerId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pickupAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "dropoffAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "ASSIGNED",
+            "ACCEPTED",
+            "PICKED_UP",
+            "IN_TRANSIT",
+            "ARRIVING",
+            "DELIVERED",
+            "CANCELLED",
+            "FAILED"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assignmentEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "partnerId",
+        "pickupAddress",
+        "dropoffAddress",
+        "status",
+        "version",
+        "assignmentEpoch",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "Order": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "customerId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "partnerId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{24}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pickupAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "dropoffAddress": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "pickup": {
+          "$ref": "#/$defs/Point"
+        },
+        "dropoff": {
+          "$ref": "#/$defs/Point"
+        },
+        "packageNotes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "ASSIGNED",
+            "ACCEPTED",
+            "PICKED_UP",
+            "IN_TRANSIT",
+            "ARRIVING",
+            "DELIVERED",
+            "CANCELLED",
+            "FAILED"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assignmentEpoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trackingSeq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "latestLocation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "partner": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 80
+                },
+                "vehicleType": {
+                  "type": "string",
+                  "enum": [
+                    "bike",
+                    "scooter",
+                    "car",
+                    "van"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "vehicleType"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offerExpiresAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "statusHistory": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatusEntry"
+          },
+          "maxItems": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "partnerId",
+        "pickupAddress",
+        "dropoffAddress",
+        "pickup",
+        "dropoff",
+        "packageNotes",
+        "status",
+        "version",
+        "assignmentEpoch",
+        "trackingSeq",
+        "latestLocation",
+        "partner",
+        "offerExpiresAt",
+        "statusHistory",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "Notification": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "orderId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{24}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "ORDER_ASSIGNED",
+            "STATUS_CHANGED",
+            "DELIVERY_COMPLETED",
+            "DELIVERY_CANCELLED",
+            "DELIVERY_FAILED",
+            "ORDER_RELEASED"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "isRead": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "version",
+        "type",
+        "message",
+        "isRead",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    },
+    "Error": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "requestId": {
+              "type": "string"
+            },
+            "details": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "field",
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 20
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "requestId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "ok",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "GPSAck": {
+      "type": "object",
+      "properties": {
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "trackingSeq": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "receivedAt",
+        "trackingSeq"
+      ],
+      "additionalProperties": false
+    },
+    "NearbyPartner": {
+      "type": "object",
+      "properties": {
+        "partner": {
+          "$ref": "#/$defs/Partner"
+        },
+        "location": {
+          "$ref": "#/$defs/Point"
+        },
+        "distanceMeters": {
+          "type": "number",
+          "minimum": 0
+        },
+        "accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 250
+        }
+      },
+      "required": [
+        "partner",
+        "location",
+        "distanceMeters",
+        "accuracy"
+      ],
+      "additionalProperties": false
+    },
+    "TrailPoint": {
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "sampleAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 250
+        },
+        "trackingSeq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assignmentEpoch": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "latitude",
+        "longitude",
+        "recordedAt",
+        "sampleAt",
+        "accuracy",
+        "trackingSeq",
+        "assignmentEpoch"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "events": {
+    "customer:tracking:join": {
+      "direction": "client-to-server",
+      "roles": [
+        "customer owner",
+        "admin"
+      ],
+      "payload": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false
+      },
+      "ack": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "orderId": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{24}$"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ASSIGNED",
+                      "ACCEPTED",
+                      "PICKED_UP",
+                      "IN_TRANSIT",
+                      "ARRIVING"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "assignmentEpoch": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "trackingSeq": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "latestLocation": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Location"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "orderId",
+                  "status",
+                  "version",
+                  "assignmentEpoch",
+                  "trackingSeq",
+                  "latestLocation"
+                ],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "ASSIGNED"
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "latestLocation": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "ok",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "$ref": "#/$defs/Error"
+          }
+        ]
+      },
+      "description": "Check entitlement first. Foreign or missing order: NOT_FOUND. Entitled PENDING or terminal: INACTIVE_TRACKING. Neither error joins a room or includes a snapshot."
+    },
+    "customer:tracking:leave": {
+      "direction": "client-to-server",
+      "roles": [
+        "customer owner",
+        "admin"
+      ],
+      "payload": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$"
+          }
+        },
+        "required": [
+          "orderId"
+        ],
+        "additionalProperties": false
+      },
+      "ack": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "data": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "left"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "ok",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "$ref": "#/$defs/Error"
+          }
+        ]
+      }
+    },
+    "partner:location:update": {
+      "direction": "client-to-server",
+      "roles": [
+        "assigned partner"
+      ],
+      "payload": {
+        "$ref": "#/$defs/ActiveFix"
+      },
+      "ack": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "const": true
+              },
+              "data": {
+                "$ref": "#/$defs/GPSAck"
+              }
+            },
+            "required": [
+              "ok",
+              "data"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "$ref": "#/$defs/Error"
+          }
+        ]
+      },
+      "description": "Shared partner admission across availability, idle REST, active REST and this event."
+    },
+    "tracking:location": {
+      "direction": "server-to-delivery-room",
+      "payload": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "accuracy": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 250
+          },
+          "sampleAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assignmentEpoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "trackingSeq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "distanceMeters": {
+            "type": "number",
+            "minimum": 0
+          },
+          "distanceTarget": {
+            "type": "string",
+            "enum": [
+              "PICKUP",
+              "DROPOFF"
+            ]
+          }
+        },
+        "required": [
+          "orderId",
+          "version",
+          "latitude",
+          "longitude",
+          "accuracy",
+          "sampleAt",
+          "receivedAt",
+          "assignmentEpoch",
+          "trackingSeq",
+          "distanceMeters",
+          "distanceTarget"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "delivery:status:update": {
+      "direction": "server-to-delivery-room",
+      "payload": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{24}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ASSIGNED",
+              "ACCEPTED",
+              "PICKED_UP",
+              "IN_TRANSIT",
+              "ARRIVING",
+              "DELIVERED",
+              "CANCELLED",
+              "FAILED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "assignmentEpoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "orderId",
+          "status",
+          "version",
+          "assignmentEpoch",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "notification:new": {
+      "direction": "server-to-user-room",
+      "payload": {
+        "$ref": "#/$defs/Notification"
+      }
+    },
+    "tracking:error": {
+      "direction": "server-to-client",
+      "payload": {
+        "$ref": "#/$defs/Error"
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+# Requirements traceability and release evidence
+
+**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+
+
+All rows initially Planned; test IDs map to TESTING.md. Update status and evidence links only after actual execution.
+
+The [Day 1 review](DAY_01_REVIEW.md) maps approved negative cases to existing requirements and tests. R1 covers former-partner access (T04/T07), R2 tracking joins (T18/T23/T25), R3 write ordering (T12/T22/T25), R4 GPS admission (T08/T09/T22), R5 resource disclosure and revocation (T04/T18/T20), and R6 assignment caps (T12/T15). G0 decisions are recorded in DECISIONS.md. Contract checks cover wire shapes; all runtime cases remain planned.
+
+| Requirement | Day(s) | Tests | Status |
+|---|---|---|---|
+| FR-01 | D4,D6 | T01–T03 | Planned |
+| FR-02 | D7,D15,D27 | T04,T05,T17,T18,T20 | Planned |
+| FR-03 | D8 | T06 | Planned |
+| FR-04 | D8–D10 | T04,T07 | Planned |
+| FR-05 | D9,D21 | T08,T09,T27 | Planned |
+| FR-06 | D11 | T10 | Planned |
+| FR-07 | D12 | T12–T14 | Planned |
+| FR-08 | D10,D12,D13 | T11,T15,T16 | Planned |
+| FR-09 | D16,D18,D21 | T19,T21,T22 | Planned |
+| FR-10 | D15–D17 | T18,T25 | Planned |
+| FR-11 | D17,D23 | T23,T29,T34 | Planned |
+| FR-12 | D22–D26 | T28,T29,T32 | Planned |
+| FR-13 | D13,D25 | T24 | Planned |
+| FR-14 | D16,D25 | T31 | Planned |
+| FR-15 | D18 | T26 | Planned |
+| FR-16 | D13 | T15,T16,T25 | Planned |
+| FR-17 | D29,D30 | T35,T36 | Planned |
+| FR-18 | D5,D27,D28 | T33,T34 | Planned |
+| NFR-01 | D28 | T33 | Planned |
+| NFR-02 | D12,D27 | T12,T13,T18,T25 | Planned |
+| NFR-03 | D17,D23 | T23,T29 | Planned |
+| NFR-04 | D5,D16 | T05,T07,T22,T31 | Planned |
+| NFR-05 | D26 | T32 | Planned |
+| NFR-06 | D27 | T04,T20,T25,T31 | Planned |
+| NFR-07 | D3, D28–D30 | Foundation CI, T30,T35 | In progress. [D3 clean install, contracts, lint, format, tests and build](DAY_03_REVIEW.md) verified locally. Hosted CI, release and E2E evidence pending. |
+
+Evidence column should be appended with commit/PR and redacted test report. Status: Planned / In progress / Blocked / Implemented-unverified / Verified. No release unless all P0 and required P1 pass or explicitly approved optional waiver; security/consistency unwaivable.
