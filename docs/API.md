@@ -51,3 +51,9 @@ Behavior: server derives identity, assignment pickup, state, version, epoch and 
 GET /health and GET /ready return `{"ok":true,"data":{"status":"ok"}}` with Cache-Control: no-store on success. A failed readiness dependency returns 503 SERVICE_UNAVAILABLE in the standard error envelope. Every Express response carries X-Request-Id. Operational routes are mounted at the origin root. Unmapped requests receive 404 NOT_FOUND.
 
 Nonempty bodies require application/json and are limited to 20 KiB. Invalid JSON, unsupported content/encoding and validation failures use 400 VALIDATION_ERROR. The baseline has no distinct unsupported-media application code. Trusted duplicate email key metadata maps to 409 DUPLICATE_EMAIL. An unclassified duplicate index failure receives generic 500 INTERNAL_ERROR until its owning service can distinguish the domain conflict. [Complete mapping](DAY_05_REVIEW.md)
+
+## Implemented identity endpoints
+
+Under /api/v1, POST /auth/register returns 201 and POST /auth/login returns 200. Both return data.{token,user,partnerProfile}. GET /auth/me returns 200 with data.{user,partnerProfile}. The standard ok envelope applies. The user DTO contains id, name, role and isActive. The partner DTO contains id, userId, name, vehicleType, isOnline, isAvailable, activeOrderId and lastLocationAt. Other roles receive a null partnerProfile. All auth responses have Cache-Control: no-store.
+
+Closed registration returns 403 REGISTRATION_CLOSED before service lookup. In isolated open mode, unknown fields, admin role and invalid input return 400 VALIDATION_ERROR. A normalized duplicate email returns 409 DUPLICATE_EMAIL. Bad credentials, including inactive accounts at login, return 401 INVALID_CREDENTIALS. Missing bearer authorization returns 401 AUTH_REQUIRED. Invalid tokens and missing/inactive subjects return 401 INVALID_TOKEN. Dependency and global HTTP errors follow the common mapping.

@@ -16,6 +16,10 @@ export function createApp({
   app.disable("etag");
   app.enable("case sensitive routing");
   app.use(requestLog(log), helmet());
+  app.use("/api/v1/auth", (req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
   app.use(
     cors({
       origin(origin, done) {

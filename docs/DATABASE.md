@@ -45,3 +45,5 @@ Order assignment history resides in statusHistory. The assignmentCount virtual d
 Point coordinates preserve numeric input types for validation. API input conversion must map named longitude and latitude to storage order. Range checks cannot detect a swap when both numbers fall within latitude bounds. LocationHistory.recordedAt is an immutable date defaulted by the server. Future replay queries must apply the seven-day cutoff even before TTL cleanup runs.
 
 Actual index keys, partial filters, uniqueness and retention observations are in the [verification record](DAY_04_REVIEW.md).
+
+Day 6 uses the established normalized unique email index and unique partner userId index. Login explicitly selects passwordHash; ordinary identity/profile queries use the default projection. Creation of a partner profile and its user commits atomically. The API constructs allowlisted identity DTOs. The run-owned integration fixture verified rollback after a profile write rejection and the native email constraint during concurrent registration.

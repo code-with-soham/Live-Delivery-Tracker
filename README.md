@@ -2,6 +2,8 @@
 
 Live Delivery Tracker is a MERN delivery-tracking project. The Day 3 foundation includes a React/Vite shell and a local Express listener. The Day 4 database foundation includes five Mongoose models and verified Atlas indexes and transactions. Day 5 adds a validated Express startup path, redacted request logs, and root liveness and readiness probes.
 
+The backend implements private-demo authentication at `/api/v1/auth/register`, `/api/v1/auth/login` and `/api/v1/auth/me`. See [Day 6 verification](docs/DAY_06_REVIEW.md) and [private account provisioning](docs/SETUP.md#private-demo-account-provisioning).
+
 ## Start here
 1. Read [PRD](docs/PRD.md), [source review](docs/SOURCE_REVIEW.md), and [decisions](docs/DECISIONS.md). Baseline 0.2.0 records the approved Day 1 decisions.
 2. Read [AGENTS.md](AGENTS.md) before asking an AI coding agent to edit the repository. Use [first session prompt](docs/AI_WORKFLOW.md#first-session-prompt).
@@ -10,7 +12,7 @@ Live Delivery Tracker is a MERN delivery-tracking project. The Day 3 foundation 
 
 ## Foundation commands
 
-Use Node 22.20.0, npm 11.4.1 and PowerShell 7.4+ from the repository root. The [setup guide](docs/SETUP.md) covers ports and environment files.
+Use Node 22.23.5, npm 11.4.1 and PowerShell 7.4+ from the repository root. The [setup guide](docs/SETUP.md) covers ports and environment files.
 
 | Command | Purpose |
 |---|---|
@@ -26,6 +28,8 @@ Use Node 22.20.0, npm 11.4.1 and PowerShell 7.4+ from the repository root. The [
 | `npm run db:indexes` | Create missing collections and declared indexes on the development replica set, then verify metadata |
 | `npm run db:verify` | Read deployment and index metadata |
 | `npm run test:db` | Run isolated database, geospatial, uniqueness and transaction checks |
+| `npm run test:auth:db` | Exercise authentication against temporary, run-owned Atlas collections |
+| `npm run provision -- <role>` | Explicitly provision a private demo account using the secure inputs in SETUP |
 | `npm run test:db:ttl` | Observe asynchronous expiration using backdated and fresh synthetic records |
 
 Start the API with `npm start -w server`. With the default port, request `http://127.0.0.1:5000/health` and `http://127.0.0.1:5000/ready`. The [Day 5 review](docs/DAY_05_REVIEW.md) covers responses, shutdown and live verification.

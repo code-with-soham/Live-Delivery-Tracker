@@ -5,7 +5,7 @@
 
 ## Day 3 foundation
 
-Use Node 22.20.0 (.nvmrc), npm 11.4.1 and PowerShell 7.4 or later (`pwsh`). If needed, select the pinned Node runtime and run `npm install --global npm@11.4.1` in that Node environment. Verify both versions.
+Use Node 22.23.5 (.nvmrc), npm 11.4.1 and PowerShell 7.4 or later (`pwsh`). If needed, select the pinned Node runtime and run `npm install --global npm@11.4.1` in that Node environment. Verify both versions.
 
 From the root on Windows or Linux:
 
@@ -54,3 +54,35 @@ Run `npm start -w server` or `npm run dev:server` from the root. npm sets the wo
 Set NODE_ENV to development, test or production, PORT to a decimal integer 1–65535, and MONGO_URI to the approved isolated deployment. Use the existing JWT_SECRET generated from at least 32 random bytes and nonempty JWT_ISSUER and JWT_AUDIENCE. The supplied example uses live-delivery-tracker and live-delivery-client. CLIENT_ORIGIN must be one canonical HTTP(S) origin without a path or trailing slash. DEMO_MODE accepts the literal strings true or false, defaults to true, and must be true in production. Seed credentials are optional for this milestone. Configuration errors identify field names only.
 
 With the default port, run `curl.exe -i http://127.0.0.1:5000/health` and `curl.exe -i http://127.0.0.1:5000/ready`. Ctrl+C initiates shutdown. To repeat the isolated live smoke, stop the local listener first, then run `node --env-file=server/.env server/scripts/http-smoke.js` from the root.
+
+## Private demo account provisioning
+
+Use the tested Node 22.23.5 runtime. If a fresh PowerShell resolves a different system runtime, initialize fnm with `fnm env --shell power-shell | Out-String | Invoke-Expression` and run `fnm use 22.23.5`. Check `node -v` and `npm.cmd -v` before installing dependencies. Keep server/.env private and DEMO_MODE=true for the demo.
+
+Provisioning is an explicit operator action on the isolated development database. It requires NODE_ENV=development or test, an allowed development database name, and verified user/profile indexes. For an admin, supply a synthetic email and an independently generated password through SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD in the existing ignored server/.env or a private process environment. From the root run `npm.cmd run provision -- admin`. The command creates a new admin or reports an existing matching account. A role conflict fails. Repeating it preserves the existing password and activation state.
+
+For customer and partner, use private JSON on standard input. The following PowerShell 7 example reads the password through a masked prompt and passes it to Node through a pipe. Choose one role per invocation and use a different private password for each account.
+
+```powershell
+$demoRole = 'partner'  # or 'customer'
+$demoEmail = Read-Host 'Synthetic demo email'
+$demoName = Read-Host 'Display name (2 to 80 characters)'
+$demoPassword = Read-Host 'Demo password' -AsSecureString
+$demoInput = @{
+  name = $demoName
+  email = $demoEmail
+  password = [System.Net.NetworkCredential]::new('', $demoPassword).Password
+}
+try {
+  if ($demoRole -eq 'partner') { $demoInput.vehicleType = 'bike' }
+  $demoInput | ConvertTo-Json -Compress | npm.cmd run provision -- $demoRole
+} finally {
+  $demoInput.Clear()
+  $demoPassword.Dispose()
+  Remove-Variable demoInput, demoPassword
+}
+```
+
+Supported vehicle types are bike, scooter, car and van. Pass only the role as a command argument. Supply credentials at the prompt. Keep shell tracing off. JSON exists transiently in process memory. Choose a password of at least eight Unicode characters and at most 72 UTF-8 bytes. The CLI applies the same checks and bcrypt cost as HTTP registration.
+
+Run `npm.cmd run test:auth:db` for the isolated fixture suite. For ordinary demo use, start the server with `npm.cmd start -w server`; POST JSON email/password to /api/v1/auth/login and keep the returned token private. Send it in an Authorization Bearer header to GET /api/v1/auth/me.

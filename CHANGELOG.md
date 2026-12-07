@@ -1,6 +1,10 @@
 # Changelog
 All meaningful changes listed here. Proposed docs versions distinct from implemented app release.
 
+## Unreleased - Day 6 identity
+
+- Updated the Node 22 runtime pin to 22.23.5 and reran the Day 5 regression suite. Added private-demo registration policy, transactional partner creation, bcrypt login, signed bearer identity and explicit CLI provisioning. [Day 6 review](docs/DAY_06_REVIEW.md)
+
 ## Unreleased - Day 5 Express infrastructure
 
 - Added validated configuration, exact-origin CORS, security headers, request limits, structured request logs, sanitized errors, root health/readiness probes and graceful HTTP shutdown. Verified the outage and recovery boundaries documented in the [Day 5 review](docs/DAY_05_REVIEW.md).

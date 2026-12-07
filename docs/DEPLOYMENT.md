@@ -16,3 +16,5 @@ Rollback: stop new deploy, revert to last known commit/image, ensure DB schema b
 Day 4 exercised the existing isolated Atlas database from the development machine. Development commands and required permissions are in [SETUP](SETUP.md). Application hosting, production migration and readiness remain later milestones.
 
 Day 5 serves the development API on 127.0.0.1. Use root /health for liveness and /ready for workload readiness. Allow the HTTP drain interval of five seconds plus time for DB disconnect before forcing process termination. Review the actual trusted proxy topology and public bind configuration before a future hosted deployment.
+
+The current local Node pin is 22.23.5 with npm 11.4.1. Review the next Node 22.x security release before any later hosted rollout. Day 6 authentication is verified on loopback with private registration closed. Public exposure and auth-specific limits remain later gates.

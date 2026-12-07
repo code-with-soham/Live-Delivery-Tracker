@@ -5,11 +5,11 @@
 
 All rows initially Planned; test IDs map to TESTING.md. Update status and evidence links only after actual execution.
 
-The [Day 1 review](DAY_01_REVIEW.md) maps approved negative cases to existing requirements and tests. R1 covers former-partner access (T04/T07), R2 tracking joins (T18/T23/T25), R3 write ordering (T12/T22/T25), R4 GPS admission (T08/T09/T22), R5 resource disclosure and revocation (T04/T18/T20), and R6 assignment caps (T12/T15). G0 decisions are recorded in DECISIONS.md. Contract checks cover wire shapes; all runtime cases remain planned.
+The [Day 1 review](DAY_01_REVIEW.md) maps approved negative cases to existing requirements and tests. R1 covers former-partner access (T04/T07), R2 tracking joins (T18/T23/T25), R3 write ordering (T12/T22/T25), R4 GPS admission (T08/T09/T22), R5 resource disclosure and revocation (T04/T18/T20), and R6 assignment caps (T12/T15). G0 decisions are recorded in DECISIONS.md. Contract checks cover wire shapes. The matrix below records independently executed runtime cases.
 
 | Requirement | Day(s) | Tests | Status |
 |---|---|---|---|
-| FR-01 | D4,D6 | T01–T03 | Planned |
+| FR-01 | D4,D6 | T01–T03 | Verified for the backend on isolated fixtures, including provisioning, all three role logins and current identity. [Day 6 evidence](DAY_06_REVIEW.md) |
 | FR-02 | D7,D15,D27 | T04,T05,T17,T18,T20 | Planned |
 | FR-03 | D8 | T06 | Planned |
 | FR-04 | D8–D10 | T04,T07 | Planned |

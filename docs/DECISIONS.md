@@ -20,3 +20,5 @@ The maintainer approved ADR-001 through ADR-011 and Day 1 resolutions on 2026-12
 | ADR-011 | Server-stamped receipt freshness; client sample time ordering; 3s client cadence | Keep stale detection and abuse control coherent |
 
 See [ADR details](adr/0001-baseline.md). Use a private synthetic demo with seeded accounts and server-side closed registration. Use a local single-node replica set for reproducible development. Day 3 uses npm workspaces with one root lockfile. See the [dependency matrix](DEPENDENCIES.md). D4 verifies transactions and indexes. For Day 4 the maintainer authorized the supplied isolated Atlas development replica set. The local single-node fallback and later hosting review remain planned. See [the database foundation decision](adr/0002-database-foundation.md).
+
+On 2026-12-06 the maintainer approved the bounded upgrade from Node 22.20.0 to the Node 22.23.5 security release. npm 11.4.1 and package pins were retained. Day 6A passed all 66 previous tests before identity changes. The release and regression evidence are in the [Day 6 review](DAY_06_REVIEW.md).

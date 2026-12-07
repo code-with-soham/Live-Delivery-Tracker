@@ -1,5 +1,8 @@
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
+import { accountStore } from "./auth/accounts.js";
+import { authRoutes } from "./auth/routes.js";
+import { authService } from "./auth/service.js";
 import { createApp } from "./app.js";
 import { readConfig, ConfigurationError } from "./config/env.js";
 import { connectDatabase, disconnectDatabase } from "./config/db.js";
@@ -44,13 +47,7 @@ export async function startServer({
 } = {}) {
   const config = readConfig(env);
   const ready = createReadiness();
-  const server = createServer(
-    createApp({
-      clientOrigin: config.CLIENT_ORIGIN,
-      isReady: ready.check,
-      log,
-    }),
-  );
+  const server = createServer();
   let stopping = false,
     cleanup;
   function shutdown() {
@@ -87,6 +84,15 @@ export async function startServer({
     const db = await connect(config.MONGO_URI);
     if (!stopping) await verify(db);
     if (!stopping) {
+      server.on(
+        "request",
+        createApp({
+          clientOrigin: config.CLIENT_ORIGIN,
+          isReady: ready.check,
+          log,
+          router: authRoutes(authService(config, accountStore(db))),
+        }),
+      );
       ready.enable(db);
       await listen(server, config.PORT);
     }

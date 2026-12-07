@@ -3,6 +3,10 @@ import mongoose from "mongoose";
 import { DatabaseError } from "../config/db.js";
 
 const catalogue = {
+  REGISTRATION_CLOSED: [403, "Registration is closed"],
+  INVALID_CREDENTIALS: [401, "Invalid credentials"],
+  AUTH_REQUIRED: [401, "Authentication required"],
+  INVALID_TOKEN: [401, "Invalid token"],
   VALIDATION_ERROR: [400, "Invalid input"],
   FORBIDDEN: [403, "Forbidden"],
   NOT_FOUND: [404, "Not found"],

@@ -95,13 +95,16 @@ export function disconnectDatabase() {
     activeUri = undefined;
   });
 }
+export function isDevelopmentDatabase(name) {
+  return /^(live_delivery|live_delivery_dev|live_delivery_test_[A-Za-z0-9_-]+)$/.test(
+    name,
+  );
+}
 export async function developmentConnection() {
   const name = selectDatabase(process.env.MONGO_URI);
   if (
     !["test", "development"].includes(process.env.NODE_ENV ?? "development") ||
-    !/^(live_delivery|live_delivery_dev|live_delivery_test_[A-Za-z0-9_-]+)$/.test(
-      name,
-    )
+    !isDevelopmentDatabase(name)
   ) {
     throw new DatabaseError(
       "Day 4 commands require an isolated Live Delivery development or test database.",

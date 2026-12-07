@@ -62,3 +62,5 @@ The client smoke renders the heading. The server smoke sends a request through E
 ## Day 5 HTTP tests
 
 `npm test` runs credential-free configuration, middleware, error, readiness and lifecycle tests, including an occupied port, an unfinished request, a late ping and a client abort. The separate live HTTP smoke opens a loopback listener against the isolated database, checks both public probes and the unknown-route envelope, then closes only its own connection to verify the 503/200 split. [Commands and results](DAY_05_REVIEW.md)
+
+Day 6 verified T01–T03 at the HTTP and database boundaries. `npm test` runs 35 new synthetic auth cases in addition to the previous 66. `npm run test:auth:db` uses randomly scoped collections to exercise concurrent signup, private provisioning and all-role login, current identity, stored bcrypt hashes, forced profile rollback and cleanup. Secrets stay in memory. [Exact commands and outcomes](DAY_06_REVIEW.md)
