@@ -74,3 +74,9 @@ T04 covers owner/foreign/missing objects and private former-partner projections 
 ## Day 8 order coverage
 
 Run `npm.cmd test -w server -- tests/orders.test.js` for validation, auth, authorization, hashing, duplicate classification, pagination, safe DTOs and conditional writes. Run `npm.cmd run test:orders:db` for native unique-index races, independent customer keys, cancellation contention, intentional notification failure and five live success responses checked against OpenAPI. It starts the real server on loopback with prefixed models, then confirms collection removal. T06 is verified. T04 and T07 have order detail/list evidence. T11 covers only PENDING cancellation, including stale and terminal requests. [Commands and persisted outcomes](DAY_08_REVIEW.md)
+
+## Day 9 verification
+
+Run `npm.cmd test -w server -- tests/partners.test.js` for 43 deterministic offline tests. These cover profile disclosure, role and session checks, strict input, withdrawal, reserved state, guarded write misses, clock and speed edges, attempt expiry and capacity, and freshness recovery. The default offline suite requires no Atlas access.
+
+Run `npm.cmd run test:partners:db` separately. It uses real loopback HTTP, isolated Atlas collections, a controlled GPS clock and live OpenAPI validation. Two submissions must produce one committed sample. Offline must clear the latest fix whether the concurrent idle write committed first or was denied. Check the retained server floor, subsequent denial, unchanged control order, empty trail and notification collections, and independent cleanup. [T08 and T09 results](DAY_09_REVIEW.md#live-evidence) cover REST. T27 remains a browser test.

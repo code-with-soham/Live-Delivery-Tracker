@@ -30,3 +30,9 @@ Reconnect: exponential 1–10s jittered delay, no tight retry. Auth errors promp
 ## Day 15 session invalidation boundary
 
 The Day 7 auth service accepts an awaited onSessionRevoked({userId, sessionId}) callback after the durable write and before logout acknowledgement. A retry may invoke the callback again. Day 15 must bind verified sockets to session and account, synchronously evict/disconnect all matching recipients on application-controlled changes, and preserve unrelated sessions. Serialize admission/room registration with invalidation or recheck after registering so a racing handshake cannot escape. Recheck at handshake, incoming events, queued work start, reconnect, expiry and every 15 seconds for passive subscribers. Fail closed if account or revocation state is unavailable. The REST callback ordering is tested. Socket delivery and its passive 15-second bound require live Day 15 tests.
+
+## Day 9 admission implementation
+
+Only availability and idle REST ingest fixes today. One synchronous rolling window per authenticated partner retains up to 30 charges in the last 60 seconds. An attempt exactly 60 seconds old expires. Parsed, authenticated fix attempts count even on schema failure. A strict offline request carries no fix and skips this budget. The single process caps the map at 4,096 profiles, prunes expired keys on access and via an unreferenced timer, and rejects new keys at capacity until space opens. This memory bound is an implementation choice.
+
+Restart clears attempt counters. MongoDB retains the 2,500 ms minimum acceptance interval across restarts and withdrawal. Repeating online preserves sample ordering. Offline ends the sample baseline. A future socket connection must reuse the same process budget and database guard across reconnects and sessions. No socket event, join or active tracking write runs in this slice.

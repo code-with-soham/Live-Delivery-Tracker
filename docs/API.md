@@ -68,3 +68,19 @@ Under `/api/v1`, POST `/orders` accepts one Idempotency-Key of 16–80 character
 GET `/orders/my` returns OrderSummary items, page, limit and total for the current customer and optional status. Defaults are page 1 and limit 20, maximum limit 100. GET `/orders/{id}` returns Order to the owner, an operational admin or the current reserved partner. Foreign and missing records return the same 404 NOT_FOUND envelope.
 
 PATCH `/orders/{id}/cancel` accepts expectedVersion and an optional 1–300-character reason. The owner or admin can cancel a PENDING order with no reservation. Success returns the committed Order at 200. A stale version returns 409 VERSION_CONFLICT and an illegal state transition returns 409 INVALID_TRANSITION. An otherwise permitted reserved cancellation returns the existing 503 SERVICE_UNAVAILABLE until the release transaction is implemented. [Wire fields, examples of outcomes and limitations](DAY_08_REVIEW.md)
+
+## Partner REST operations
+
+[OpenAPI v0.3.0](contracts/openapi.json) defines the wire shapes. Each operation requires a bearer token, returns no-store and wraps successful data in `{ok:true,data}`.
+
+| Method and path | Operation ID | Request | 200 data |
+|---|---|---|---|
+| GET /api/v1/auth/me | get_auth_me | No body | User and nullable partnerProfile |
+| PATCH /api/v1/partners/availability | patch_partners_availability | Exactly `{isOnline:true,consent:true,fix}` or `{isOnline:false}` | Partner |
+| POST /api/v1/partners/location/idle | post_partners_location_idle | Fix as the entire body | GPSAck with ISO receivedAt and null trackingSeq |
+
+User contains id, name, role and isActive. Partner contains id, userId, name, vehicleType, isOnline, isAvailable, nullable activeOrderId and nullable ISO lastLocationAt. Only a partner receives their profile. Other roles get null on their own identity and 403 on partner writes. A missing required profile fails closed with 503. GET never provisions one.
+
+Fix requires numeric latitude, longitude, accuracy (metres) and integer timestamp (epoch ms). Optional speed is null or numeric m/s. Both writes enforce a 4 KiB JSON limit. IDs, assignment fields, availability overrides, server times and extra properties are rejected. See [thresholds and examples](DAY_09_REVIEW.md#time-and-admission).
+
+Bad shape gives 400 VALIDATION_ERROR. Range and plausibility failures use 400 INVALID_COORDINATES, INVALID_TIMESTAMP, POOR_ACCURACY or IMPLAUSIBLE_SPEED. Offline or unconsented idle writes give 403 FORBIDDEN. Reservation, non-increasing sample time and a lost comparison can give 409 PARTNER_BUSY, STALE_SAMPLE or VERSION_CONFLICT respectively. GPS throttling gives 429 RATE_LIMITED with Retry-After in whole seconds rounded up.

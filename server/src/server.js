@@ -4,6 +4,9 @@ import { accountStore } from "./auth/accounts.js";
 import { authLimits } from "./auth/limits.js";
 import { orderRoutes } from "./orders/routes.js";
 import { orderService } from "./orders/service.js";
+import { gpsAdmission } from "./gps/admission.js";
+import { partnerRoutes } from "./partners/routes.js";
+import { partnerService } from "./partners/service.js";
 import { authRoutes } from "./auth/routes.js";
 import { authService } from "./auth/service.js";
 import { createApp } from "./app.js";
@@ -47,6 +50,7 @@ export async function startServer({
   signals = process,
   log = writeLog,
   drainMs = 5000,
+  gpsNow = Date.now,
 } = {}) {
   const config = readConfig(env);
   const ready = createReadiness();
@@ -88,6 +92,7 @@ export async function startServer({
     if (!stopping) await verify(db);
     if (!stopping) {
       const auth = authService(config, accountStore(db));
+      const chargeGps = gpsAdmission();
       server.on(
         "request",
         createApp({
@@ -98,7 +103,11 @@ export async function startServer({
             capacity: config.AUTH_COUNTER_CAPACITY,
             concurrent: config.AUTH_MAX_CONCURRENT,
           }),
-          router: [authRoutes(auth), orderRoutes(auth, orderService(db))],
+          router: [
+            authRoutes(auth),
+            orderRoutes(auth, orderService(db)),
+            partnerRoutes(auth, partnerService(db, gpsNow), chargeGps),
+          ],
         }),
       );
       ready.enable(db);

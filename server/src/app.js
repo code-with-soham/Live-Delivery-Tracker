@@ -19,10 +19,13 @@ export function createApp({
   app.disable("etag");
   app.enable("case sensitive routing");
   app.use(requestLog(log), helmet());
-  app.use(["/api/v1/auth", "/api/v1/orders"], (req, res, next) => {
-    res.set("Cache-Control", "no-store");
-    next();
-  });
+  app.use(
+    ["/api/v1/auth", "/api/v1/orders", "/api/v1/partners"],
+    (req, res, next) => {
+      res.set("Cache-Control", "no-store");
+      next();
+    },
+  );
   app.use(
     cors({
       origin(origin, done) {
@@ -63,6 +66,9 @@ export function createApp({
       return next(new AppError("VALIDATION_ERROR"));
     next();
   });
+  const gpsJson = express.json({ limit: "4kb" });
+  app.patch("/api/v1/partners/availability", gpsJson);
+  app.post("/api/v1/partners/location/idle", gpsJson);
   app.use(express.json({ limit: "20kb" }));
   app.get("/health", (req, res) =>
     res

@@ -26,3 +26,7 @@ On 2026-12-06 the maintainer approved the bounded upgrade from Node 22.20.0 to t
 ## Day 7 session amendment · accepted by maintainer
 
 The v0.2.0 browser logout discarded a local bearer token. R5 required immediate application-controlled invalidation for future subscribers. The API exposed no logout operation, and identical claims issued within one second could produce identical tokens for two logins. On December 7, 2026 the maintainer explicitly approved v0.3.0, including a forced sign-in for legacy sessions. POST /auth/logout durably revokes one random UUIDv4 jti. The unique MongoDB key and TTL keep revocation across process restarts and bound retention. The three non-HTTP catalogs retain their v0.2.0 definitions. Acceptance covers retries, replay, session isolation, expiry, storage outages and the future Socket.IO handoff. [Evidence and migration](DAY_07_REVIEW.md)
+
+## Day 9 implementation notes · December 8, 2026
+
+The existing single-instance policy permits a bounded local rolling attempt counter. Use 4,096 keys as a memory ceiling, reject new keys when full and keep the acceptance floor on DeliveryPartner. A clean withdrawal consumes no GPS attempt. Existing HTTP limits still apply. This sizing choice has no production load evidence. Revisit it and shared admission before any scale-out. [Evidence](DAY_09_REVIEW.md)

@@ -45,3 +45,11 @@ General role denial yields 403. An authorized role reading a foreign or missing 
 ## Order resource checks
 
 Owner-scoped order queries carry customerId into MongoDB. Active-partner detail requires the current profile ID, an active reserved order and the matching activeOrderId on that partner’s own profile. Former partners receive the generic 404, including after a successor accepts. Current-partner detail excludes live GPS and filters status history to that profile and assignment epoch. Owner/admin live snapshots require an active state, matching epoch and matching tracking sequence. PENDING hides partner identity and live GPS. Only name and vehicle type are loaded for the partner display. Order responses use explicit fields and no-store. Revocation checks run at admission and again at the protected write boundary. A logout racing an already-admitted database write cannot recall that write. [Day 8 disclosure tests](DAY_08_REVIEW.md)
+
+## Partner location privacy
+
+Login and registration grant no consent. Online requires explicit consent and a valid fix. An unreserved partner can withdraw via offline even after exhausting GPS attempts, subject to general HTTP limits. A reservation blocks all three changes (online, offline and idle) with PARTNER_BUSY. No operation releases an assignment. Aging out excludes a point from dispatch. Withdrawal removes the latest idle point and consent immediately on commit.
+
+Use only the verified account and its current profile. Both mutations recheck token, revocation, active account and role before writing. Logout prevents subsequent authenticated writes. It cannot retract a write already past its final identity check. Withdrawal changes the guarded document, so a delayed idle write cannot overwrite the cleared state. A new explicit online request can establish fresh consent.
+
+Responses exclude coordinates, consent timestamps and rate metadata. Keep request bodies, precise positions, credentials, bearer values, connection strings and private identifiers out of logs. Use request IDs, fixed categories and status codes. Time and speed checks detect implausible samples but cannot establish device authenticity.

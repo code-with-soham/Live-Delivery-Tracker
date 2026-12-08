@@ -92,3 +92,9 @@ Request ID and completion logging → Helmet → auth no-store → exact-origin 
 ## Customer order services
 
 The production server composes the authentication and order routers under the same /api/v1 middleware stack. The orders module owns strict input parsing, request fingerprinting, conditional writes and response projections. Protected mutations reload the bearer session and current role at the service boundary. Cancellation repeats this check on each transaction attempt. A single conditional update changes the order, and its customer notification commits in the same transaction. Before introducing assignment and realtime writers, route lifecycle changes through the planned per-order queue, reauthorize when work starts and retain the database version and reservation predicates. After a successful commit the future publisher can emit and evict under the queue. [Implementation and tests](DAY_08_REVIEW.md)
+
+## Day 9 implemented path
+
+The server constructs one GPS attempt limiter and injects it into the partner router. Express bounds JSON, authenticates the current account and enforces the partner role. The router charges attempts before strict schema validation. The partner service checks ownership, refreshes identity and applies the transport-independent sample policy before a conditional MongoDB write. Identity and availability share a Partner serializer. GPS speed checks and order distances share the Haversine calculation.
+
+Future active REST and socket handlers must use the same limiter instance, persisted partner floor and validation rules. Active tracking will need its own order authorization and transaction. Day 11 can combine the existing 2dsphere index with dispatchEligible. Day 12 must recheck within the transaction because a candidate can withdraw or become reserved after discovery. [Write guards](DATABASE.md#day-9-partner-writes)

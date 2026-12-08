@@ -1,6 +1,6 @@
 # Living project status and session log
 
-**REST baseline** v0.3.0. Day 8 customer orders verified locally on the isolated Atlas replica set.
+**REST baseline** v0.3.0. Day 9 partner availability and idle GPS verified locally against isolated Atlas fixtures.
 
 
 ## Current snapshot
@@ -24,7 +24,7 @@ Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 p
 - [x] D06 — Verified. [Runtime and identity evidence](DAY_06_REVIEW.md).
 - [x] D07 — Local verification complete. G1 accepted by the maintainer on December 8, 2026.
 - [x] D08 — Verified locally. [Customer order and race evidence](DAY_08_REVIEW.md).
-- [ ] D09 — Planned; see IMPLEMENTATION.md
+- [x] D09 — Verified locally for REST. [Partner and GPS evidence](DAY_09_REVIEW.md).
 - [ ] D10 — Planned; see IMPLEMENTATION.md
 - [ ] D11 — Planned; see IMPLEMENTATION.md
 - [ ] D12 — Planned; see IMPLEMENTATION.md
@@ -97,3 +97,7 @@ Started from clean Day 6 HEAD 4605c40. The maintainer approved v0.3.0 after the 
 ## Session 009 — December 8, 2026 · Customer orders
 
 The maintainer accepted G1 and authorized Day 8. Clean starting HEAD was 06754ad. G2 is in progress. Four customer order operations passed local HTTP and isolated Atlas checks. The offline suite passed 157/157, including 34 Day 8 cases. Four simultaneous identical creates yielded one order. Three same-version cancellations yielded one committed transition and notification. An injected notification collision rolled back the order. All five order-suite fixture collections were removed. FR-03/T06 verified locally. FR-02, FR-04 and T04/T07/T11 retain future cases. Day 9 awaits separate authorization. [Full review](DAY_08_REVIEW.md). docs checked; no contract changes
+
+## Session 010 — December 8, 2026 · Partner availability and idle GPS
+
+Started from clean Day 8 HEAD 19849df. Verified T08 and T09 for REST. All 157 earlier tests and 43 new tests passed. Atlas confirmed the 2,500 ms boundary across the shared write paths, persistence after reconnect, one winner for competing fixes, withdrawal and reservation restrictions. All 26 sampled responses passed schema validation and six owned collections were removed. FR-05 remains in progress pending T27. G2 remains in progress. Day 10 awaits approval. [Evidence and limitations](DAY_09_REVIEW.md). docs checked; no contract changes

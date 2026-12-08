@@ -15,7 +15,7 @@
 | D6 | Auth/register/login/private provisioning | [Verified T01–T03](DAY_06_REVIEW.md), including the public admin restriction | feat(auth): identity |
 | D7 | RBAC + validation + token/rate rules | T04, T05, T20; no hash leaks | feat(auth): access control |
 | D8 | Order creation/detail/list and PENDING cancellation | T06,T07,T11; idempotency and ownership | feat(orders): customer APIs |
-| D9 | Partner availability/profile/idle fix | T08,T09; fresh consent only | feat(partner): availability |
+| D9 | [Partner availability/profile/idle fix](DAY_09_REVIEW.md) | T08 and T09 verified locally for REST | feat(partner): availability |
 | D10 | State machine and admin list APIs | T11; table-driven transition tests | feat(orders): lifecycle |
 | D11 | $near geo search, Haversine and index verify | T10: sorted radius/freshness | feat(dispatch): geo search |
 | D12 | Order queue, transactional assign, reserved cancellation + release + versions | T12,T13,T14 race/abort | feat(dispatch): atomic reservation |

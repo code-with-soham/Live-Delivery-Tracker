@@ -1,6 +1,10 @@
 # Changelog
 All meaningful changes listed here. Proposed docs versions distinct from implemented app release.
 
+## Unreleased - Day 9 partner availability and idle GPS
+
+- Shared the safe partner profile between identity and availability responses. Added consent-based online status, withdrawal, conditional idle writes, per-partner admission and dispatch eligibility. Verified competing writes, restart behavior and cleanup on isolated Atlas. [Day 9 review](docs/DAY_09_REVIEW.md)
+
 ## Unreleased - Day 8 customer orders
 
 - Implemented idempotent creation, scoped listing and detail, and transactional PENDING cancellation with a durable customer notification. Verified the create and cancellation races against Atlas. The maintainer accepted G1. [Day 8 review](docs/DAY_08_REVIEW.md)

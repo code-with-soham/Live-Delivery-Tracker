@@ -8,6 +8,7 @@ import { signToken, verifiedSession } from "./token.js";
 import { selectDatabase, isDevelopmentDatabase } from "../config/db.js";
 import { AppError } from "../middleware/errors.js";
 
+import { partnerDto } from "../partners/serialization.js";
 function identity(user, partner) {
   if (
     user.role === "partner" &&
@@ -21,20 +22,7 @@ function identity(user, partner) {
       role: user.role,
       isActive: user.isActive,
     },
-    partnerProfile: partner
-      ? {
-          id: String(partner._id),
-          userId: String(partner.userId),
-          name: user.name,
-          vehicleType: partner.vehicleType,
-          isOnline: partner.isOnline,
-          isAvailable: partner.isAvailable,
-          activeOrderId: partner.activeOrderId
-            ? String(partner.activeOrderId)
-            : null,
-          lastLocationAt: partner.lastLocationAt?.toISOString() ?? null,
-        }
-      : null,
+    partnerProfile: partner ? partnerDto(partner, user.name) : null,
   };
 }
 async function createAccount(store, { password, ...fields }) {

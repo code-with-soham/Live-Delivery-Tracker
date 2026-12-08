@@ -13,7 +13,7 @@ The [Day 1 review](DAY_01_REVIEW.md) maps approved negative cases to existing re
 | FR-02 | D7,D15,D27 | T04,T05,T17,T18,T20 | In progress. Verified REST identity, shared role/ownership policies, session revocation and credential admission. Day 8 verified owner/foreign detail and cancel, current/former partner scope and session checks on the real routes. Socket isolation, trail access and full abuse cases remain pending. [Order evidence](DAY_08_REVIEW.md) [Day 7 evidence](DAY_07_REVIEW.md) |
 | FR-03 | D8 | T06 | Verified locally. Native create races, normalization, GeoJSON, cross-customer keys and replay after cancellation. [Day 8](DAY_08_REVIEW.md) |
 | FR-04 | D8–D10 | T04,T07 | In progress. Own list/detail and shared detail verified. Admin lists and partner active/history endpoints pending. [Day 8](DAY_08_REVIEW.md) |
-| FR-05 | D9,D21 | T08,T09,T27 | Planned |
+| FR-05 | D9,D21 | T08,T09,T27 | In progress. [T08/T09 REST verified locally](DAY_09_REVIEW.md#live-evidence). T27 browser consent and GPS pending. |
 | FR-06 | D11 | T10 | Planned |
 | FR-07 | D12 | T12–T14 | Planned |
 | FR-08 | D8,D10,D12,D13 | T11,T15,T16 | In progress. Only the PENDING cancellation transition, stale-version handling and rollback are verified. [Day 8](DAY_08_REVIEW.md) |

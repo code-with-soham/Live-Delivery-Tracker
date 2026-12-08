@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
-import { spawnSync } from "node:child_process";
+import { validateResponses } from "./fixtures/openapi.js";
 import api from "../../docs/contracts/openapi.json" with { type: "json" };
 import { customerListIndex } from "../src/orders/service.js";
 import { startServer } from "../src/server.js";
@@ -423,28 +423,7 @@ try {
     "PASS current-partner projection, former-partner denial, reserved-state guard, revoked session and sanitized logs",
   );
   stage = "OpenAPI validation of live responses";
-  const check = `$ErrorActionPreference='Stop'
- $cases=[Console]::In.ReadToEnd() | ConvertFrom-Json -AsHashtable -Depth 80
- foreach ($case in $cases) {
-  $schema=ConvertTo-Json -InputObject $case.schema -Depth 80 -Compress
-  $json=ConvertTo-Json -InputObject $case.envelope -Depth 80 -Compress
-  if (!(Test-Json -Json $json -Schema $schema -ErrorAction SilentlyContinue)) {exit 1}
- }`;
-  const checked = spawnSync("pwsh", ["-NoProfile", "-Command", check], {
-    input: JSON.stringify(samples).replaceAll(
-      "#/components/schemas/",
-      "#/$defs/",
-    ),
-    stdio: ["pipe", "ignore", "ignore"],
-    timeout: 20000,
-    windowsHide: true,
-  });
-  assert.equal(checked.status, 0);
-  console.log(
-    "PASS " +
-      samples.length +
-      " live responses validated against approved OpenAPI schemas",
-  );
+  validateResponses(samples);
   console.log(
     "PASS final run-owned counts: " +
       (await Order.countDocuments()) +

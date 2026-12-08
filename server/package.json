@@ -20,6 +20,7 @@
     "test:db": "node --env-file-if-exists=.env tests/database.integration.js",
     "test:db:ttl": "node --env-file-if-exists=.env tests/retention.integration.js",
     "provision": "node --env-file-if-exists=.env scripts/provision.js",
+    "test:partners:db": "node --env-file-if-exists=.env tests/partners.integration.js",
     "test:orders:db": "node --env-file-if-exists=.env tests/orders.integration.js",
     "test:security:db": "node --env-file-if-exists=.env tests/security.integration.js",
     "test:auth:db": "node --env-file-if-exists=.env tests/auth.integration.js"

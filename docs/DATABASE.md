@@ -54,3 +54,11 @@ The v0.3.0 additive migration creates revokedSessions on the approved developmen
 ## Order persistence in Day 8
 
 Creation writes both order and initial history in one MongoDB document. The unique customerId/createKey index selects the winner in a race. A losing insert reads the scoped winner from the primary with majority read concern and compares its createRequestHash. Cancellation uses a replica-set transaction and a conditional order update including version, epoch, state, reservation fields and customer ownership where applicable. It inserts one DELIVERY_CANCELLED record for the customer at the new version. A notification constraint failure rolls back the order. No schema or index migration is needed. [Atlas evidence](DAY_08_REVIEW.md)
+
+## Day 9 partner writes
+
+The existing DeliveryPartner stores one latest GeoJSON Point in longitude, latitude order. A new profile has no location or consent. A successful fix sets lastAccuracyMeters, lastSampleAt from the device, lastGpsAcceptedAt and lastLocationAt from the same server instant, and isAvailable. Online also sets isOnline and establishes consentAt or preserves continuing consent.
+
+The service reads the primary, checks identity again and uses one majority-acknowledged findOneAndUpdate with validators. Match _id, userId, null activeOrderId and the observed isOnline, isAvailable, consentAt, lastSampleAt, lastGpsAcceptedAt, lastLocationAt and updatedAt. A miss permits one diagnostic read and no automatic write retry. Offline matches the owner and absence of a reservation regardless of an intervening idle fix. It clears the point, accuracy, sample time, receipt and consent, sets both flags false and retains lastGpsAcceptedAt.
+
+Only the partner document changes. No order snapshot, sequence, history or notification is written. Six collections and 24 indexes remain. Future assignment must recheck eligibility and conditionally reserve this same document inside its order transaction.

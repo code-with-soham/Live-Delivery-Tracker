@@ -1,5 +1,6 @@
 import machine from "../../../docs/contracts/state-machine.json" with { type: "json" };
 import { requireOrder } from "../auth/resources.js";
+import { distanceMeters } from "../gps/distance.js";
 const id = (value) => (value == null ? null : String(value));
 const point = ({ coordinates: [longitude, latitude] }) => ({
   latitude,
@@ -24,15 +25,6 @@ export function orderSummary(order) {
     updatedAt: order.updatedAt.toISOString(),
   };
 }
-function distance(a, b) {
-  const radians = Math.PI / 180;
-  const h =
-    Math.sin(((b.latitude - a.latitude) * radians) / 2) ** 2 +
-    Math.cos(a.latitude * radians) *
-      Math.cos(b.latitude * radians) *
-      Math.sin(((b.longitude - a.longitude) * radians) / 2) ** 2;
-  return 6371000 * 2 * Math.asin(Math.sqrt(Math.min(1, h)));
-}
 function liveLocation(actor, order) {
   const fix = order.latestLocation;
   if (
@@ -56,7 +48,7 @@ function liveLocation(actor, order) {
     assignmentEpoch: fix.assignmentEpoch,
     trackingSeq: fix.trackingSeq,
     distanceTarget: pickup ? "PICKUP" : "DROPOFF",
-    distanceMeters: distance(
+    distanceMeters: distanceMeters(
       position,
       point(pickup ? order.pickupLocation : order.dropoffLocation),
     ),
