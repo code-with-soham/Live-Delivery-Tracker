@@ -2,6 +2,8 @@ import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { accountStore } from "./auth/accounts.js";
 import { authLimits } from "./auth/limits.js";
+import { adminRoutes } from "./admin/routes.js";
+import { adminService } from "./admin/service.js";
 import { orderRoutes } from "./orders/routes.js";
 import { orderService } from "./orders/service.js";
 import { gpsAdmission } from "./gps/admission.js";
@@ -106,6 +108,7 @@ export async function startServer({
           router: [
             authRoutes(auth),
             orderRoutes(auth, orderService(db)),
+            adminRoutes(auth, adminService(db)),
             partnerRoutes(auth, partnerService(db, gpsNow), chargeGps),
           ],
         }),

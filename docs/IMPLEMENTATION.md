@@ -16,7 +16,7 @@
 | D7 | RBAC + validation + token/rate rules | T04, T05, T20; no hash leaks | feat(auth): access control |
 | D8 | Order creation/detail/list and PENDING cancellation | T06,T07,T11; idempotency and ownership | feat(orders): customer APIs |
 | D9 | [Partner availability/profile/idle fix](DAY_09_REVIEW.md) | T08 and T09 verified locally for REST | feat(partner): availability |
-| D10 | State machine and admin list APIs | T11; table-driven transition tests | feat(orders): lifecycle |
+| D10 | [State machine and admin list APIs](DAY_10_REVIEW.md) | T11 policy verified locally, PENDING cancellation and admin lists exercised on Atlas | feat(orders): lifecycle |
 | D11 | $near geo search, Haversine and index verify | T10: sorted radius/freshness | feat(dispatch): geo search |
 | D12 | Order queue, transactional assign, reserved cancellation + release + versions | T12,T13,T14 race/abort | feat(dispatch): atomic reservation |
 | D13 | Reject/unassign/expiry/fail and notifications | T15,T16,T24; no stale offer acceptance | feat(dispatch): recovery |

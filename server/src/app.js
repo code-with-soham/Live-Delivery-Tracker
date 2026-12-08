@@ -20,7 +20,7 @@ export function createApp({
   app.enable("case sensitive routing");
   app.use(requestLog(log), helmet());
   app.use(
-    ["/api/v1/auth", "/api/v1/orders", "/api/v1/partners"],
+    ["/api/v1/auth", "/api/v1/orders", "/api/v1/partners", "/api/v1/admin"],
     (req, res, next) => {
       res.set("Cache-Control", "no-store");
       next();

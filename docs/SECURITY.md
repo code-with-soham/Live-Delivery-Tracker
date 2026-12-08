@@ -53,3 +53,9 @@ Login and registration grant no consent. Online requires explicit consent and a 
 Use only the verified account and its current profile. Both mutations recheck token, revocation, active account and role before writing. Logout prevents subsequent authenticated writes. It cannot retract a write already past its final identity check. Withdrawal changes the guarded document, so a delayed idle write cannot overwrite the cleared state. A new explicit online request can establish fresh consent.
 
 Responses exclude coordinates, consent timestamps and rate metadata. Keep request bodies, precise positions, credentials, bearer values, connection strings and private identifiers out of logs. Use request IDs, fixed categories and status codes. Time and speed checks detect implausible samples but cannot establish device authenticity.
+
+## Lifecycle and admin reads
+
+Admin lists use the existing bearer, current database role, active account and persistent revocation checks before query validation. Project only OrderSummary, User and Partner fields. Admin order summaries include address labels. Never log those labels or unrestricted documents. Partner pages omit the precise point. User pages omit credentials and email.
+
+Lifecycle callers cannot set actors, history, timestamps or counters. The policy checks owner or current association before disclosing conflicts to a partner or owner. Expiry requires an internal capability. Cancellation reauthorizes on every transaction attempt. The existing 404 response hides foreign and absent orders alike. [T04, T07 and T11 scope](DAY_10_REVIEW.md)

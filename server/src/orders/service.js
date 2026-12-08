@@ -1,4 +1,5 @@
 import machine from "../../../docs/contracts/state-machine.json" with { type: "json" };
+import { evaluateTransition } from "./stateMachine.js";
 import { requireRole } from "../auth/authorization.js";
 import { requireOrder } from "../auth/resources.js";
 import { AppError } from "../middleware/errors.js";
@@ -33,7 +34,7 @@ function scope(actor, id) {
       throw new AppError("FORBIDDEN");
   }
 }
-export function orderService(db) {
+export function orderService(db, now = Date.now) {
   function models() {
     if (db.readyState !== 1) throw new AppError("SERVICE_UNAVAILABLE");
     return db.models;
@@ -86,7 +87,7 @@ export function orderService(db) {
             operation: "create",
             assignmentEpoch: 0,
             changedBy: customerId,
-            timestamp: new Date(),
+            timestamp: new Date(now()),
           },
         ],
       };
@@ -161,45 +162,40 @@ export function orderService(db) {
           )
             .session(session)
             .lean();
+          // Keep Day 8 disclosure/version precedence and defer every reserved mutation.
           requireOrder(actor, current, "detail");
-          if (current.version !== expectedVersion)
-            throw new AppError("VERSION_CONFLICT");
-          requireOrder(actor, current, "cancel");
-          if (current.status !== "PENDING")
-            throw new AppError("SERVICE_UNAVAILABLE");
-          if (
-            current.isActiveAssignment !== false ||
-            current.partnerId ||
-            current.offerExpiresAt ||
-            (await DeliveryPartner.exists({ activeOrderId: id }).session(
-              session,
-            ))
-          )
-            throw new AppError("SERVICE_UNAVAILABLE");
+          const association =
+            current.status === machine.initial &&
+            current.version === expectedVersion
+              ? await DeliveryPartner.exists({ activeOrderId: id }).session(
+                  session,
+                )
+              : undefined;
+          const plan = evaluateTransition({
+            order: current,
+            actor,
+            operation: "cancel",
+            expectedVersion,
+            reason,
+            association,
+            now: now(),
+            executableOnly: true,
+          });
           const guard = {
             ...target,
-            status: "PENDING",
+            status: plan.from,
             version: expectedVersion,
             partnerId: null,
             isActiveAssignment: false,
             offerExpiresAt: null,
             assignmentEpoch: current.assignmentEpoch,
           };
-          const entry = {
-            from: "PENDING",
-            status: "CANCELLED",
-            operation: "cancel",
-            assignmentEpoch: current.assignmentEpoch,
-            changedBy: actor.userId,
-            timestamp: new Date(),
-            note: reason,
-          };
           const order = await Order.findOneAndUpdate(
             guard,
             {
-              $set: { status: "CANCELLED" },
+              $set: { status: plan.to },
               $inc: { version: 1, assignmentEpoch: 1 },
-              $push: { statusHistory: entry },
+              $push: { statusHistory: plan.history },
               $unset: { latestLocation: 1 },
             },
             {
@@ -216,7 +212,7 @@ export function orderService(db) {
                 userId: order.customerId,
                 orderId: order._id,
                 version: order.version,
-                type: "DELIVERY_CANCELLED",
+                type: plan.effects.notification,
                 message: "Delivery cancelled",
               },
             ],

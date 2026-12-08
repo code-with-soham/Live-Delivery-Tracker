@@ -84,3 +84,17 @@ User contains id, name, role and isActive. Partner contains id, userId, name, ve
 Fix requires numeric latitude, longitude, accuracy (metres) and integer timestamp (epoch ms). Optional speed is null or numeric m/s. Both writes enforce a 4 KiB JSON limit. IDs, assignment fields, availability overrides, server times and extra properties are rejected. See [thresholds and examples](DAY_09_REVIEW.md#time-and-admission).
 
 Bad shape gives 400 VALIDATION_ERROR. Range and plausibility failures use 400 INVALID_COORDINATES, INVALID_TIMESTAMP, POOR_ACCURACY or IMPLAUSIBLE_SPEED. Offline or unconsented idle writes give 403 FORBIDDEN. Reservation, non-increasing sample time and a lost comparison can give 409 PARTNER_BUSY, STALE_SAMPLE or VERSION_CONFLICT respectively. GPS throttling gives 429 RATE_LIMITED with Retry-After in whole seconds rounded up.
+
+## Admin list operations
+
+These [v0.3.0 operations](contracts/openapi.json) require a current active admin bearer. Responses are no-store. Each page contains items, page, limit and total. Default page is 1 and default limit is 20. The limit range is 1–100. Unknown keys, repeated filters, unsafe offsets, custom sorting and MongoDB operators fail with 400 VALIDATION_ERROR. Missing or revoked credentials give 401 and other roles give 403.
+
+| GET path | Operation ID | Optional query parameters | 200 data |
+|---|---|---|---|
+| /api/v1/admin/orders | get_admin_orders | page, limit, status | orders (OrderSummary page) and stats (all nine global counts, including zeros) |
+| /api/v1/admin/partners | get_admin_partners | page, limit | Partner page without location coordinates |
+| /api/v1/admin/users | get_admin_users | page, limit, role | User page without email or password hash |
+
+Status must match a catalog state. Role must be customer, partner or admin. Orders sort by createdAt descending then _id descending. Directory lists use descending _id. For a filtered request, orders.total counts matching orders across all pages. stats counts every state independently of the query. Each read has a five-second database deadline. Counts and rows can reflect different instants during concurrent writes.
+
+The authenticated partner's own active and history list operations remain pending. Day 10 did not expose additional mutation routes.

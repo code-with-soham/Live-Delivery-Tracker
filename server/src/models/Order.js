@@ -1,3 +1,4 @@
+import { countAssignments } from "../orders/rules.js";
 import { Schema } from "mongoose";
 import machine from "../../../docs/contracts/state-machine.json" with { type: "json" };
 import {
@@ -35,11 +36,6 @@ const snapshot = new Schema(
   },
   embedded,
 );
-function countAssignments(entries) {
-  return entries.filter(
-    (entry) => entry?.from === "PENDING" && entry.status === "ASSIGNED",
-  ).length;
-}
 export const orderSchema = new Schema(
   {
     customerId: ref("User"),

@@ -36,3 +36,7 @@ The Day 7 auth service accepts an awaited onSessionRevoked({userId, sessionId}) 
 Only availability and idle REST ingest fixes today. One synchronous rolling window per authenticated partner retains up to 30 charges in the last 60 seconds. An attempt exactly 60 seconds old expires. Parsed, authenticated fix attempts count even on schema failure. A strict offline request carries no fix and skips this budget. The single process caps the map at 4,096 profiles, prunes expired keys on access and via an unreferenced timer, and rejects new keys at capacity until space opens. This memory bound is an implementation choice.
 
 Restart clears attempt counters. MongoDB retains the 2,500 ms minimum acceptance interval across restarts and withdrawal. Repeating online preserves sample ordering. Offline ends the sample baseline. A future socket connection must reuse the same process budget and database guard across reconnects and sessions. No socket event, join or active tracking write runs in this slice.
+
+## Day 10 lifecycle handoff
+
+Committed lifecycle changes advance version. New reservations and invalidation advance assignmentEpoch. Only future accepted tracking writes advance trackingSeq. A cancelled PENDING order clears any stale snapshot and preserves the sequence. The evaluator records future effects without publishing. An eventual publisher must wait for transaction commit, then serialize status delivery and room eviction with other order work. Active GPS and Socket.IO remain deferred.

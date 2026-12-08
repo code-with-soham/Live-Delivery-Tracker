@@ -1,6 +1,6 @@
 # Living project status and session log
 
-**REST baseline** v0.3.0. Day 9 partner availability and idle GPS verified locally against isolated Atlas fixtures.
+**REST baseline** v0.3.0. Day 10 lifecycle policy, PENDING cancellation and admin lists verified locally against isolated fixtures.
 
 
 ## Current snapshot
@@ -25,7 +25,7 @@ Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 p
 - [x] D07 — Local verification complete. G1 accepted by the maintainer on December 8, 2026.
 - [x] D08 — Verified locally. [Customer order and race evidence](DAY_08_REVIEW.md).
 - [x] D09 — Verified locally for REST. [Partner and GPS evidence](DAY_09_REVIEW.md).
-- [ ] D10 — Planned; see IMPLEMENTATION.md
+- [x] D10 — Verified locally within scope. [Rules and admin queries](DAY_10_REVIEW.md).
 - [ ] D11 — Planned; see IMPLEMENTATION.md
 - [ ] D12 — Planned; see IMPLEMENTATION.md
 - [ ] D13 — Planned; see IMPLEMENTATION.md
@@ -101,3 +101,7 @@ The maintainer accepted G1 and authorized Day 8. Clean starting HEAD was 06754ad
 ## Session 010 — December 8, 2026 · Partner availability and idle GPS
 
 Started from clean Day 8 HEAD 19849df. Verified T08 and T09 for REST. All 157 earlier tests and 43 new tests passed. Atlas confirmed the 2,500 ms boundary across the shared write paths, persistence after reconnect, one winner for competing fixes, withdrawal and reservation restrictions. All 26 sampled responses passed schema validation and six owned collections were removed. FR-05 remains in progress pending T27. G2 remains in progress. Day 10 awaits approval. [Evidence and limitations](DAY_09_REVIEW.md). docs checked; no contract changes
+
+## Session 011 — December 8, 2026 · State machine and admin reads
+
+Started from clean Day 9 HEAD 9b07631. The baseline passed 200/200 offline tests and the final run passed 242/242. T11 covered all 17 rules as policy. PENDING cancellation committed once under contention and rolled back on notification failure. T04/T07 gained admin access, filter, count and projection evidence. Atlas validated 34 responses and confirmed removal of all five owned lifecycle collections. FR-02, FR-04, FR-08 and G2 remain in progress. Partner-facing active/history routes, assignment and release remain deferred. Day 11 awaits authorization. [Full evidence](DAY_10_REVIEW.md). docs checked; no contract changes

@@ -30,3 +30,7 @@ The v0.2.0 browser logout discarded a local bearer token. R5 required immediate 
 ## Day 9 implementation notes · December 8, 2026
 
 The existing single-instance policy permits a bounded local rolling attempt counter. Use 4,096 keys as a memory ceiling, reject new keys when full and keep the acceptance floor on DeliveryPartner. A clean withdrawal consumes no GPS attempt. Existing HTTP limits still apply. This sizing choice has no production load evidence. Revisit it and shared admission before any scale-out. [Evidence](DAY_09_REVIEW.md)
+
+## Day 10 scope interpretation · December 8, 2026
+
+The D10 roadmap names admin list APIs. The three OpenAPI admin lists cover orders, partners and users. The separate partner-facing active and historical assignment operations have no explicit D10 assignment in IMPLEMENTATION.md. Their endpoints remain pending despite the broader FR-04 date range. Catalog rules can be tested before persistence exists. Only unreserved PENDING cancellation is executable. [Day 10 review](DAY_10_REVIEW.md)

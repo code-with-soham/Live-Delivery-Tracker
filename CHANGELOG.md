@@ -1,6 +1,10 @@
 # Changelog
 All meaningful changes listed here. Proposed docs versions distinct from implemented app release.
 
+## Unreleased - Day 10 lifecycle and operational queries
+
+- Added catalog-driven evaluation of all 17 rules and applied it to transactional PENDING cancellation. Added admin order summaries with global state counts and safe partner and user lists. No new production transition, dependency, schema or index. [Day 10 review](docs/DAY_10_REVIEW.md)
+
 ## Unreleased - Day 9 partner availability and idle GPS
 
 - Shared the safe partner profile between identity and availability responses. Added consent-based online status, withdrawal, conditional idle writes, per-partner admission and dispatch eligibility. Verified competing writes, restart behavior and cleanup on isolated Atlas. [Day 9 review](docs/DAY_09_REVIEW.md)

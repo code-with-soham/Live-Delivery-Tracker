@@ -12,6 +12,8 @@ const catalogue = {
   POOR_ACCURACY: [400, "Unacceptable accuracy"],
   IMPLAUSIBLE_SPEED: [400, "Implausible speed"],
   STALE_SAMPLE: [409, "Stale sample"],
+  ASSIGNMENT_LIMIT_REACHED: [409, "Assignment limit reached"],
+  OFFER_EXPIRED: [409, "Offer expired"],
   PARTNER_BUSY: [409, "Partner is reserved"],
   VALIDATION_ERROR: [400, "Invalid input"],
   FORBIDDEN: [403, "Forbidden"],

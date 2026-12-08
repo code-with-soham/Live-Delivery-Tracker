@@ -8,6 +8,8 @@ Customers can create orders with an idempotency key, list their orders and read 
 
 Partners can read their own profile, go online with explicit consent and a current fix, send idle updates and go offline to clear location. Idle updates never enter an order trail. [Day 9 evidence and GPS guide](docs/DAY_09_REVIEW.md) · [Partner API](docs/API.md#partner-rest-operations)
 
+Admins can list orders with global state counts, partners and users. The backend evaluates the nine-state delivery policy. Only unreserved PENDING cancellation can commit a lifecycle transition today. [Day 10 rules and evidence](docs/DAY_10_REVIEW.md) · [Admin API](docs/API.md#admin-list-operations)
+
 ## Start here
 1. Read [PRD](docs/PRD.md), [source review](docs/SOURCE_REVIEW.md), and [decisions](docs/DECISIONS.md). Baseline 0.2.0 records the approved Day 1 decisions.
 2. Read [AGENTS.md](AGENTS.md) before asking an AI coding agent to edit the repository. Use [first session prompt](docs/AI_WORKFLOW.md#first-session-prompt).

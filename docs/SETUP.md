@@ -96,3 +96,7 @@ Run `npm.cmd run test:orders:db` from the root with the existing development rep
 ## Day 9 partner smoke test
 
 From the root, use Node 22.23.5, npm 11.4.1, PowerShell 7, the existing isolated development replica set and a free configured loopback port. Run `npm.cmd run test:partners:db`. No new dependency, environment variable, persistent account or index is required. The test creates six uniquely prefixed collections, provisions a temporary partner, restarts the listener and connection, then drops only successfully created fixtures and checks collection listings. Never point it at production.
+
+## Day 10 lifecycle integration
+
+Use the existing development replica set, pinned Node/npm and PowerShell 7. Keep the loopback port free and run `npm.cmd run test:lifecycle:db` from the root. The command extends the order harness with a separate run prefix and controlled read fixtures. Five owned collections are created and independently checked for removal. Run other HTTP suites sequentially. No additional environment setting or permanent account is required.

@@ -32,3 +32,7 @@ For 409 IDEMPOTENCY_CONFLICT, check whether an address, pin or optional notes ch
 ## Partner GPS diagnostics
 
 Check the response code and request ID without capturing a body or bearer. For INVALID_TIMESTAMP check epoch milliseconds and clock skew. STALE_SAMPLE means the sample did not advance the device baseline. RATE_LIMITED can reflect the shared attempt window, HTTP limits or the durable receipt floor. For FORBIDDEN confirm partner role, online state and consent. PARTNER_BUSY requires the reservation workflow. Do not clear activeOrderId manually. For an apparently available but ineligible partner check receipt age, accuracy and consent using synthetic fixtures. [Reproduce with the isolated suite](SETUP.md#day-9-partner-smoke-test).
+
+## Lifecycle diagnostics
+
+Use request ID and sanitized error code. For 404 verify ownership with synthetic accounts. For 409 compare the last read version and the allowed source/actor row in the [matrix](DAY_10_REVIEW.md#transition-matrix). For a missing update, inspect order version, statusHistory length and notification count together in isolated fixtures. One injected duplicate notification deliberately produces 500 and rolls back the order. For mismatched dashboard totals check whether a global count was compared with a filtered page.

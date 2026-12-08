@@ -80,3 +80,9 @@ Run `npm.cmd test -w server -- tests/orders.test.js` for validation, auth, autho
 Run `npm.cmd test -w server -- tests/partners.test.js` for 43 deterministic offline tests. These cover profile disclosure, role and session checks, strict input, withdrawal, reserved state, guarded write misses, clock and speed edges, attempt expiry and capacity, and freshness recovery. The default offline suite requires no Atlas access.
 
 Run `npm.cmd run test:partners:db` separately. It uses real loopback HTTP, isolated Atlas collections, a controlled GPS clock and live OpenAPI validation. Two submissions must produce one committed sample. Offline must clear the latest fix whether the concurrent idle write committed first or was denied. Check the retained server floor, subsequent denial, unchanged control order, empty trail and notification collections, and independent cleanup. [T08 and T09 results](DAY_09_REVIEW.md#live-evidence) cover REST. T27 remains a browser test.
+
+## Day 10 T04, T07 and T11
+
+Run `npm.cmd test -w server -- tests/transitions.test.js tests/admin.test.js tests/orders.test.js` without Atlas. T11 covers each rule, four actor categories, all state pairs and operations, invalid counters, custody, expiry, count limits and epoch mismatches. The cancellation retry and rollback doubles check service behavior. [Rule-level coverage](DAY_10_REVIEW.md#transition-matrix) separates policy from persistence.
+
+Run `npm.cmd run test:lifecycle:db` for the extended order suite. It repeats Day 8 cancellation contention, rollback and owner disclosure checks and adds admin enumeration, filters, global counts, query plans, revocation and response validation on isolated Atlas. T04/T07 still need partner active/history and trail checks as applicable. T11 still needs deferred production writers.

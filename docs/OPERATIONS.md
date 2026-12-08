@@ -18,3 +18,7 @@ After an uncertain create outcome, retry with the same customer, key and normali
 ## Idle GPS operations
 
 Use the existing single listener and a synchronized server clock. A process restart resets the rolling attempt counters. The durable acceptance floor still applies. On 429 respect Retry-After and obtain a fresh sample. Repeated restarts weaken burst protection. At 4,096 active budget keys new partners are throttled until a key expires. Check readiness for 503 and verify the replica set and existing indexes before resuming. For uncertain writes read the current profile before sending any fresh consent. Never replay a queued fix after withdrawal.
+
+## Admin lists and cancellation
+
+Use orders.total for paging and stats for global counts. Refresh after concurrent writes. A slow unfiltered list may require a collection scan and sort. Inspect plans on isolated data before proposing an index. A 409 VERSION_CONFLICT requires refetching the order. A permitted reserved cancellation still returns 503 pending transactional release. Never clear a reservation or insert a compensating notification manually.

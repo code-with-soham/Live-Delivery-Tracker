@@ -98,3 +98,9 @@ The production server composes the authentication and order routers under the sa
 The server constructs one GPS attempt limiter and injects it into the partner router. Express bounds JSON, authenticates the current account and enforces the partner role. The router charges attempts before strict schema validation. The partner service checks ownership, refreshes identity and applies the transport-independent sample policy before a conditional MongoDB write. Identity and availability share a Partner serializer. GPS speed checks and order distances share the Haversine calculation.
 
 Future active REST and socket handlers must use the same limiter instance, persisted partner floor and validation rules. Active tracking will need its own order authorization and transaction. Day 11 can combine the existing 2dsphere index with dispatchEligible. Day 12 must recheck within the transaction because a candidate can withdraw or become reserved after discovery. [Write guards](DATABASE.md#day-9-partner-writes)
+
+## Day 10 lifecycle boundary
+
+orders/rules.js reads the approved transition catalog and shares assignment counting with the model. orders/stateMachine.js evaluates verified context without I/O. orders/service.js owns the transaction, conditional write and durable notification. admin/routes.js and admin/service.js use the existing authentication and projections. A policy success grants no lock.
+
+The planned Day 12 queue will admit up to 32 waiting per order and 1,024 globally with a 4,000 ms wait limit, matching [gps-policy.json](contracts/gps-policy.json). At execution reload identity, epoch, version and reservation state. Re-evaluate on retries and retain conditional database predicates. Keep transaction reads and writes serial and publish only after commit. The queue and participating future writers are deferred.

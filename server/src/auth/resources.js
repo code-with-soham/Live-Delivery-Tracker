@@ -1,9 +1,10 @@
 import machine from "../../../docs/contracts/state-machine.json" with { type: "json" };
+import { findRule } from "../orders/rules.js";
 import { AppError } from "../middleware/errors.js";
 import { requireRole } from "./authorization.js";
 import { objectId } from "../middleware/validation.js";
 
-function sameId(left, right) {
+export function sameId(left, right) {
   const a = left?.toString(),
     b = right?.toString();
   return objectId.safeParse(a).success && a.toLowerCase() === b?.toLowerCase();
@@ -47,17 +48,7 @@ export function requireOrder(identity, order, action, epoch) {
       !machine.reserved.includes(order.status))
   )
     hidden();
-  if (
-    action === "cancel" &&
-    !machine.transitions.some(
-      (edge) =>
-        edge.operation === "cancel" &&
-        edge.from === order.status &&
-        edge.actors.includes(
-          identity.role === "customer" ? "customer_owner" : identity.role,
-        ),
-    )
-  )
+  if (action === "cancel" && !findRule(order.status, "cancel", identity.role))
     throw new AppError("INVALID_TRANSITION");
   // These checks authorize access. Mutation services must also enforce transition/version CAS.
   if (action === "liveWrite" || action === "liveRead") {

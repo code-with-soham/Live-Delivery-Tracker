@@ -10,7 +10,9 @@ import { modelsFor } from "../src/models/index.js";
 import { accountStore } from "../src/auth/accounts.js";
 import { provisionAccount } from "../src/auth/service.js";
 
-const prefix = "d8_" + randomUUID().replaceAll("-", "") + "_";
+const lifecycle = process.argv.includes("--lifecycle");
+const prefix =
+  (lifecycle ? "d10_" : "d8_") + randomUUID().replaceAll("-", "") + "_";
 const created = [],
   logs = [],
   samples = [];
@@ -65,6 +67,8 @@ try {
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(20000),
     });
+    if (path.startsWith("/admin/"))
+      assert.equal(r.headers.get("cache-control"), "no-store");
     return { status: r.status, ...(await r.json()) };
   }
   const store = accountStore(db);
@@ -383,6 +387,23 @@ try {
   // Simulate an inconsistent reservation only in this run-owned fixture.
   await DeliveryPartner.updateOne({ _id: p }, { $unset: { activeOrderId: 1 } });
   assert.equal((await detail(partner, winner._id)).status, 404);
+  if (lifecycle) {
+    stage = "Day 10 admin lists and lifecycle checks";
+    const { verifyLifecycle } = await import("./lifecycle.integration.js");
+    await verifyLifecycle({
+      Order,
+      Notification,
+      admin,
+      partner,
+      customer: b,
+      call,
+      sample,
+      saved,
+      id,
+      rollbackId,
+      tied,
+    });
+  }
   stage = "session revocation and log privacy";
   assert.equal((await call("POST", "/auth/logout", a.token)).status, 200);
   assert.equal((await detail(a, id)).status, 401);
@@ -394,6 +415,9 @@ try {
     conflictingKey,
     a.token,
     b.token,
+    admin.token,
+    partner.token,
+    former.token,
     body.pickupAddress,
     body.dropoffAddress,
     saved.createRequestHash,

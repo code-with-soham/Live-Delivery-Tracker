@@ -62,3 +62,9 @@ The existing DeliveryPartner stores one latest GeoJSON Point in longitude, latit
 The service reads the primary, checks identity again and uses one majority-acknowledged findOneAndUpdate with validators. Match _id, userId, null activeOrderId and the observed isOnline, isAvailable, consentAt, lastSampleAt, lastGpsAcceptedAt, lastLocationAt and updatedAt. A miss permits one diagnostic read and no automatic write retry. Offline matches the owner and absence of a reservation regardless of an intervening idle fix. It clears the point, accuracy, sample time, receipt and consent, sets both flags false and retains lastGpsAcceptedAt.
 
 Only the partner document changes. No order snapshot, sequence, history or notification is written. Six collections and 24 indexes remain. Future assignment must recheck eligibility and conditionally reserve this same document inside its order transaction.
+
+## Day 10 lifecycle and operational reads
+
+Order validation and policy share the committed PENDING → ASSIGNED counter. No stored counter was added. An assignment history entry uses the new association epoch. Release and terminal entries keep the affected association epoch even as the order invalidates it. Each entry has from, status, operation, assignmentEpoch, changedBy (null for system), timestamp and applicable partnerId and note. Creation history is retained. Only the cancellation transaction appends a transition today.
+
+The admin order aggregation groups all statuses for global counts, then uses the selected count for filtered total. On 13 synthetic orders, the PENDING page used status_1_createdAt_-1 and examined two documents. The unfiltered page examined all 13 via collection scan. Both plans sorted for the deterministic order. The count and page reads are separate. No new index was added. [Live checks](DAY_10_REVIEW.md#atlas-evidence)

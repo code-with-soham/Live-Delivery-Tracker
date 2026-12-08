@@ -10,13 +10,13 @@ The [Day 1 review](DAY_01_REVIEW.md) maps approved negative cases to existing re
 | Requirement | Day(s) | Tests | Status |
 |---|---|---|---|
 | FR-01 | D4,D6 | T01–T03 | Verified for the backend on isolated fixtures, including provisioning, all three role logins and current identity. [Day 6 evidence](DAY_06_REVIEW.md) |
-| FR-02 | D7,D15,D27 | T04,T05,T17,T18,T20 | In progress. Verified REST identity, shared role/ownership policies, session revocation and credential admission. Day 8 verified owner/foreign detail and cancel, current/former partner scope and session checks on the real routes. Socket isolation, trail access and full abuse cases remain pending. [Order evidence](DAY_08_REVIEW.md) [Day 7 evidence](DAY_07_REVIEW.md) |
+| FR-02 | D7,D10,D15,D27 | T04,T05,T17,T18,T20 | In progress. Verified REST identity, shared role/ownership policies, session revocation and credential admission. Day 8 verified owner/foreign detail and cancel, current/former partner scope and session checks on the real routes. [Day 10](DAY_10_REVIEW.md) repeated T04 and verified admin role and revocation denials. Socket isolation, trail access and full abuse cases remain pending. [Order evidence](DAY_08_REVIEW.md) [Day 7 evidence](DAY_07_REVIEW.md) |
 | FR-03 | D8 | T06 | Verified locally. Native create races, normalization, GeoJSON, cross-customer keys and replay after cancellation. [Day 8](DAY_08_REVIEW.md) |
-| FR-04 | D8–D10 | T04,T07 | In progress. Own list/detail and shared detail verified. Admin lists and partner active/history endpoints pending. [Day 8](DAY_08_REVIEW.md) |
+| FR-04 | D8–D10 | T04,T07 | In progress. Own list/detail and shared detail verified. [Admin lists, filters, counts and projections verified](DAY_10_REVIEW.md). Partner active/history endpoints and full T07 remain pending. [Day 8](DAY_08_REVIEW.md) |
 | FR-05 | D9,D21 | T08,T09,T27 | In progress. [T08/T09 REST verified locally](DAY_09_REVIEW.md#live-evidence). T27 browser consent and GPS pending. |
 | FR-06 | D11 | T10 | Planned |
 | FR-07 | D12 | T12–T14 | Planned |
-| FR-08 | D8,D10,D12,D13 | T11,T15,T16 | In progress. Only the PENDING cancellation transition, stale-version handling and rollback are verified. [Day 8](DAY_08_REVIEW.md) |
+| FR-08 | D8,D10,D12,D13 | T11,T15,T16 | In progress. [All 17 T11 policy rows passed](DAY_10_REVIEW.md#transition-matrix). Only PENDING cancellation has production mutation, concurrency and rollback evidence. T15/T16 pending. [Day 8](DAY_08_REVIEW.md) |
 | FR-09 | D16,D18,D21 | T19,T21,T22 | Planned |
 | FR-10 | D15–D17 | T18,T25 | Planned |
 | FR-11 | D17,D23 | T23,T29,T34 | Planned |

@@ -484,3 +484,57 @@ it("returns one conditional cancellation when two synthetic writes contend", asy
   );
   expect(notify).toHaveBeenCalledTimes(1);
 });
+
+it("rechecks authorization on transaction retry and fails closed on a reverse reservation", async () => {
+  const { db, service, model, notify } = fixture();
+  const admin = { userId: other, role: "admin" };
+  const refresh = vi
+    .fn()
+    .mockResolvedValueOnce(admin)
+    .mockRejectedValueOnce(new Error("INVALID_TOKEN"));
+  db.transaction = async (fn) => {
+    await fn({});
+    return fn({});
+  };
+  model.findOneAndUpdate.mockReturnValue(
+    query({ ...row, status: "CANCELLED", version: 1, assignmentEpoch: 1 }),
+  );
+  await expect(
+    service.cancel(refresh, orderId, { expectedVersion: 0 }),
+  ).rejects.toThrow("INVALID_TOKEN");
+  expect(refresh).toHaveBeenCalledTimes(2);
+  expect(
+    model.findOneAndUpdate.mock.calls[0][1].$push.statusHistory.changedBy,
+  ).toBe(other);
+  db.models.DeliveryPartner.exists = () => ({
+    session: async () => ({ _id: profile }),
+  });
+  await expect(
+    service.cancel(async () => actor, orderId, { expectedVersion: 0 }),
+  ).rejects.toThrow("SERVICE_UNAVAILABLE");
+  expect(notify).toHaveBeenCalledTimes(1);
+});
+it("propagates notification failure to the transaction without publishing staged changes", async () => {
+  const { db, service, model, notify } = fixture();
+  let committed = row;
+  const staged = {
+    ...row,
+    status: "CANCELLED",
+    version: 1,
+    assignmentEpoch: 1,
+  };
+  db.transaction = async (fn) => {
+    const result = await fn({});
+    committed = staged;
+    return result;
+  };
+  model.findOneAndUpdate.mockReturnValue(query(staged));
+  notify.mockRejectedValue(new Error("collision"));
+  await expect(
+    service.cancel(async () => actor, orderId, { expectedVersion: 0 }),
+  ).rejects.toThrow("collision");
+  expect(committed).toBe(row);
+  expect(model.findOneAndUpdate.mock.calls[0][1].$inc).not.toHaveProperty(
+    "trackingSeq",
+  );
+});
