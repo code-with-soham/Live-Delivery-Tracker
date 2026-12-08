@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Live Delivery Tracker",
-    "version": "0.2.0",
-    "description": "Approved pre-implementation contract. Conditional business rules are specified in API.md, STATE_MACHINE.md and REALTIME.md."
+    "version": "0.3.0",
+    "description": "Day 7 session amendment. Access tokens require a random UUIDv4 jti. Conditional business rules are specified in API.md, STATE_MACHINE.md and REALTIME.md."
   },
   "servers": [
     {
@@ -292,6 +292,107 @@
                   "email",
                   "password"
                 ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "post_auth_logout",
+        "summary": "Revoke this bearer session. Repeated logout succeeds while the token is unexpired and the account is active.",
+        "x-roles": [
+          "customer",
+          "partner",
+          "admin"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "revoked": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "revoked"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
                 "additionalProperties": false
               }
             }
@@ -3590,7 +3691,8 @@
       "BearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "JWT"
+        "bearerFormat": "JWT",
+        "description": "HS256, configured issuer and single audience, ObjectId sub, role hint, iat and exp 7200 seconds apart, UUIDv4 jti. Protected operations verify current account and revocation state."
       }
     },
     "schemas": {

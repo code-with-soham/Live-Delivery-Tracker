@@ -1,6 +1,6 @@
 # System architecture and module boundaries
 
-**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 The client and server are private ESM workspace packages. Day 3 implements the rendering shell and loopback listener. The flows below describe subsequent milestones.
@@ -84,3 +84,7 @@ Day 4 commands own a single Mongoose connection in server/src/config/db.js. Open
 Importing app.js constructs middleware without a listener or DB access. startServer validates configuration, installs process signal handlers, connects to the replica set, verifies existing index metadata and commits a read-only snapshot transaction. Only then does it bind the loopback listener. Startup failure closes acquired resources and the CLI exits 1. Runtime readiness shares one bounded primary ping. Shutdown disables readiness, closes the listener, drains for up to five seconds, closes remaining HTTP connections and disconnects Mongoose. The same shutdown promise handles repeated calls. Day 15 can attach Socket.IO to the owned HTTP server and extend its drain sequence.
 
 Day 6 mounts an Express router under /api/v1 during validated server startup. The service applies registration policy, strict input parsing and public serialization. The account store uses the existing connection and models. The registration and provisioning paths share password hashing and account creation. Partner creation writes the user and profile in a single transaction. Tokens are issued after persistence succeeds. Protected identity reads verify the token before fetching the current account.
+
+## Day 7 request boundary
+
+Request ID and completion logging → Helmet → auth no-store → exact-origin CORS → global IP guard → credential peer guard → media/size/JSON validation → route. Accepted preflights finish in CORS. Credential routes charge the account and reserve a work slot before entering the existing registration or login service. Protected handlers authenticate before general roles, then validate route-specific input and scope the resource. /auth/me serializes the verified identity. Logout verifies the signed session and active account before the idempotent revocation write. The centralized error handler and completion logger finish failures. Express 5 request parts stay intact and parsed data goes into res.locals.input. Mutation services must re-read ownership and state inside the transaction. [Policy matrix](DAY_07_REVIEW.md)

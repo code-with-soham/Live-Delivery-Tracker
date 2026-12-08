@@ -1,6 +1,6 @@
 # Local environment and repository setup
 
-**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 ## Day 3 foundation
@@ -86,3 +86,7 @@ try {
 Supported vehicle types are bike, scooter, car and van. Pass only the role as a command argument. Supply credentials at the prompt. Keep shell tracing off. JSON exists transiently in process memory. Choose a password of at least eight Unicode characters and at most 72 UTF-8 bytes. The CLI applies the same checks and bcrypt cost as HTTP registration.
 
 Run `npm.cmd run test:auth:db` for the isolated fixture suite. For ordinary demo use, start the server with `npm.cmd start -w server`; POST JSON email/password to /api/v1/auth/login and keep the returned token private. Send it in an Authorization Bearer header to GET /api/v1/auth/me.
+
+## Day 7 local cutover
+
+Use Node 22.23.5 and npm 11.4.1. Stop the old single process, run `npm.cmd run db:indexes` and `npm.cmd run db:verify` against the approved development replica set, then start the v0.3.0 server on loopback. Existing accounts sign in again because old tokens have no jti. No account backfill is needed. Run `npm.cmd run test:security:db` for the disposable real-DB session suite. Set AUTH_COUNTER_CAPACITY (1–16384, default 4096 per map) and AUTH_MAX_CONCURRENT (1–4, default 2) only in the backend environment. Each auth attempt budget is 10 per 15 minutes, shared across credential routes.

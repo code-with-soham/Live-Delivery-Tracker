@@ -13,6 +13,8 @@ it("parses a synthetic environment and defaults to closed registration", () => {
   ).toThrow(/DEMO_MODE/);
 });
 it.each([
+  ["AUTH_COUNTER_CAPACITY", "0"],
+  ["AUTH_MAX_CONCURRENT", "5"],
   ["PORT", "0"],
   ["PORT", "65536"],
   ["PORT", "1e3"],

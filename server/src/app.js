@@ -5,11 +5,14 @@ import { rateLimit } from "express-rate-limit";
 import { AppError, errorHandler } from "./middleware/errors.js";
 import { requestLog, writeLog } from "./middleware/logging.js";
 
+import { authLimits } from "./auth/limits.js";
+
 export function createApp({
   clientOrigin,
   isReady = async () => false,
   log = writeLog,
   router,
+  limits = authLimits(),
 } = {}) {
   const app = express();
   app.disable("x-powered-by");
@@ -42,6 +45,14 @@ export function createApp({
       legacyHeaders: false,
       handler: (req, res, next) => next(new AppError("RATE_LIMITED")),
     }),
+  );
+  app.post(
+    ["/api/v1/auth/login", "/api/v1/auth/register"],
+    limits.peer,
+    (req, res, next) => {
+      res.locals.authLimits = limits;
+      next();
+    },
   );
   app.use((req, res, next) => {
     if (

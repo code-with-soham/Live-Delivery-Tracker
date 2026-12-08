@@ -1,6 +1,6 @@
 # Engineering decisions and approval log
 
-**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 The maintainer approved ADR-001 through ADR-011 and Day 1 resolutions on 2026-12-04.
@@ -22,3 +22,7 @@ The maintainer approved ADR-001 through ADR-011 and Day 1 resolutions on 2026-12
 See [ADR details](adr/0001-baseline.md). Use a private synthetic demo with seeded accounts and server-side closed registration. Use a local single-node replica set for reproducible development. Day 3 uses npm workspaces with one root lockfile. See the [dependency matrix](DEPENDENCIES.md). D4 verifies transactions and indexes. For Day 4 the maintainer authorized the supplied isolated Atlas development replica set. The local single-node fallback and later hosting review remain planned. See [the database foundation decision](adr/0002-database-foundation.md).
 
 On 2026-12-06 the maintainer approved the bounded upgrade from Node 22.20.0 to the Node 22.23.5 security release. npm 11.4.1 and package pins were retained. Day 6A passed all 66 previous tests before identity changes. The release and regression evidence are in the [Day 6 review](DAY_06_REVIEW.md).
+
+## Day 7 session amendment · accepted by maintainer
+
+The v0.2.0 browser logout discarded a local bearer token. R5 required immediate application-controlled invalidation for future subscribers. The API exposed no logout operation, and identical claims issued within one second could produce identical tokens for two logins. On December 7, 2026 the maintainer explicitly approved v0.3.0, including a forced sign-in for legacy sessions. POST /auth/logout durably revokes one random UUIDv4 jti. The unique MongoDB key and TTL keep revocation across process restarts and bound retention. The three non-HTTP catalogs retain their v0.2.0 definitions. Acceptance covers retries, replay, session isolation, expiry, storage outages and the future Socket.IO handoff. [Evidence and migration](DAY_07_REVIEW.md)

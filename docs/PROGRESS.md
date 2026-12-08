@@ -1,6 +1,6 @@
 # Living project status and session log
 
-**Baseline:** 0.2.0 | Approved specification | Day 6 identity verified locally against isolated Atlas
+**REST baseline** v0.3.0. Day 7 verified locally on the isolated Atlas replica set.
 
 
 ## Current snapshot
@@ -9,7 +9,7 @@ Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 p
 | Gate | Status | Evidence / next action |
 |---|---|---|
 | G0 requirements | Verified (documentation) | Approved decisions and Session 002 contract checks |
-| G1 foundation/auth | In progress | D3–7 |
+| G1 foundation/auth | Awaiting maintainer acceptance | [Day 3–7 local gate evidence](DAY_07_REVIEW.md) |
 | G2 backend | Planned | D8–14 |
 | G3 realtime | Planned | D15–18 |
 | G4 frontend | Planned | D19–26 |
@@ -22,7 +22,7 @@ Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 p
 - [x] D04 — Verified on the isolated Atlas development replica set. See [Day 4 review](DAY_04_REVIEW.md).
 - [x] D05 — Verified locally, including live Atlas probes. See [Day 5 review](DAY_05_REVIEW.md).
 - [x] D06 — Verified. [Runtime and identity evidence](DAY_06_REVIEW.md).
-- [ ] D07 — Planned; see IMPLEMENTATION.md
+- [x] D07 — Local verification complete. G1 closure submitted for maintainer review.
 - [ ] D08 — Planned; see IMPLEMENTATION.md
 - [ ] D09 — Planned; see IMPLEMENTATION.md
 - [ ] D10 — Planned; see IMPLEMENTATION.md
@@ -89,3 +89,7 @@ Verified configuration, middleware, error mapping, liveness, readiness, safe log
 ## Session 007 - 2026-12-06, Day 6 runtime and identity
 
 Verified Node 22.23.5 and npm 11.4.1. All 66 prior offline tests passed before implementation. The final offline suite passed 101/101. Atlas verified the signup race, partner rollback, all-role login/me, safe provisioning and cleanup. The ten Day 4 DB checks and Day 5 HTTP smoke passed again. FR-01 and T01–T03 verified on disposable fixtures. No persistent demo credentials were created. G1 remains in progress. [Day 6 review](DAY_06_REVIEW.md). docs checked; no contract changes
+
+## Session 008 — December 7, 2026 · Day 7 security and G1
+
+Started from clean Day 6 HEAD 4605c40. The maintainer approved v0.3.0 after the security audit. Added one REST logout operation and two contract examples. All 26 existing operation definitions and the other three catalogs match HEAD. Verified persistent revocation, RBAC, ownership policies, auth limits and safe failures. 123/123 offline tests, 15 contract examples, six-collection index verification, transaction and auth suites, cross-process logout, both TTL checks, fixture cleanup and loopback smoke passed. FR-02 and T04/T05/T20 remain partial for later endpoints and sockets. G1 awaits maintainer acceptance. [Complete review](DAY_07_REVIEW.md)

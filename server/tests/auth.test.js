@@ -37,6 +37,7 @@ function setup(overrides = {}, settings = config) {
             }
           : null,
     })),
+    isRevoked: vi.fn().mockResolvedValue(false),
     byId: vi.fn().mockResolvedValue(user),
     forLogin: vi.fn(),
     byEmail: vi.fn(),
@@ -197,6 +198,7 @@ it("reloads current identity, rejects deleted or inactive subjects", async () =>
 });
 const now = Math.floor(Date.now() / 1000);
 const claims = {
+  jti: "00000000-0000-4000-8000-000000000001",
   sub: id,
   iat: now,
   exp: now + 7200,

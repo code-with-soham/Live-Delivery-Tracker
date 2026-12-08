@@ -4,12 +4,15 @@ import {
   provisioningSchema,
 } from "./validation.js";
 import { comparePassword, hashPassword } from "./password.js";
-import { signToken, verifiedSubject } from "./token.js";
+import { signToken, verifiedSession } from "./token.js";
 import { selectDatabase, isDevelopmentDatabase } from "../config/db.js";
 import { AppError } from "../middleware/errors.js";
 
 function identity(user, partner) {
-  if (user.role === "partner" && !partner)
+  if (
+    user.role === "partner" &&
+    (!partner || String(partner.userId) !== String(user._id))
+  )
     throw new AppError("SERVICE_UNAVAILABLE");
   return {
     user: {
@@ -38,11 +41,25 @@ async function createAccount(store, { password, ...fields }) {
   const passwordHash = await hashPassword(password);
   return store.create(fields, passwordHash);
 }
-export function authService(config, store) {
+export function authService(config, store, onSessionRevoked = () => {}) {
   async function current(user) {
     const profile =
       user.role === "partner" ? await store.profile(user._id) : null;
     return identity(user, profile);
+  }
+  async function activeUser(subject) {
+    const user = await store.byId(subject);
+    if (
+      !user ||
+      String(user._id).toLowerCase() !== subject.toLowerCase() ||
+      user.isActive !== true ||
+      !["admin", "customer", "partner"].includes(user.role)
+    )
+      throw new AppError(
+        "INVALID_TOKEN",
+        user?.isActive === false ? "account_inactive" : undefined,
+      );
+    return user;
   }
   function authenticated(dto) {
     return { ...dto, token: signToken(dto.user, config) };
@@ -70,9 +87,25 @@ export function authService(config, store) {
       return authenticated(await current(user));
     },
     async me(header) {
-      const user = await store.byId(verifiedSubject(header, config));
-      if (!user?.isActive) throw new AppError("INVALID_TOKEN");
-      return current(user);
+      const session = verifiedSession(header, config);
+      const user = await activeUser(session.subject);
+      const dto = await current(user);
+      const revoked = await store.isRevoked(session.sessionId);
+      if (typeof revoked !== "boolean")
+        throw new AppError("SERVICE_UNAVAILABLE");
+      if (revoked || session.expiresAt <= new Date())
+        throw new AppError("INVALID_TOKEN");
+      return dto;
+    },
+    async logout(header) {
+      const session = verifiedSession(header, config);
+      await activeUser(session.subject);
+      await store.revoke(session.sessionId, session.expiresAt);
+      await onSessionRevoked({
+        userId: session.subject,
+        sessionId: session.sessionId,
+      });
+      return { revoked: true };
     },
   };
 }

@@ -1,6 +1,11 @@
 # Changelog
 All meaningful changes listed here. Proposed docs versions distinct from implemented app release.
 
+## Unreleased - Day 7 authentication security
+
+- Added shared REST authentication, role and ownership checks, strict request validation, bounded credential admission and sanitized security events.
+- The approved v0.3.0 logout operation revokes one session across restarts. Existing v0.2.0 sessions require fresh sign-in. The development database now has a sixth collection and 24 indexes. [Verification and G1 review](docs/DAY_07_REVIEW.md)
+
 ## Unreleased - Day 6 identity
 
 - Updated the Node 22 runtime pin to 22.23.5 and reran the Day 5 regression suite. Added private-demo registration policy, transactional partner creation, bcrypt login, signed bearer identity and explicit CLI provisioning. [Day 6 review](docs/DAY_06_REVIEW.md)

@@ -1,6 +1,6 @@
 # REST API contract and endpoint reference
 
-**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+**REST baseline** v0.3.0. The Day 7 session amendment adds one operation.
 
 
 Canonical schema: [OpenAPI 3.1 JSON](contracts/openapi.json). Canonical prefix `/api/v1`; `/health` and `/ready` are root routes. Base local http://localhost:5000. JSON request/response, Bearer JWT except public. All IDs 24-hex strings; strict schema, reject unknown properties; all timestamps ISO UTC except incoming GPS timestamp epoch milliseconds. Request ID generated/sanitized server-side. Success `{"ok":true,"data":...}`; error `{"ok":false,"error":{"code":"VALIDATION_ERROR","message":"Invalid input","requestId":"...","details":[{"field":"latitude","message":"Out of range"}]}}`. No stack, credentials, coordinates in logs. Use HTTP status and stable codes, not string matching. Page shape items/page/limit/total; default 20 max100, trails default100 max500. Status and role filters enumerated; deterministic tie-break sort id. Error details only safe field names.
@@ -9,6 +9,7 @@ Canonical schema: [OpenAPI 3.1 JSON](contracts/openapi.json). Canonical prefix `
 |---|---|---|---|---:|---|
 | POST | /auth/register | public | Private demo returns REGISTRATION_CLOSED. Isolated dev/test allows customer/partner registration. | 201 | 400, 403, 409, 429, 503 |
 | POST | /auth/login | public | Login active user, generic invalid credentials. | 200 | 400, 401, 429, 503 |
+| POST | /auth/logout | customer, partner, admin | Revoke the presented, unexpired session. Empty body or {}. Repeat returns the same acknowledgement. | 200 | 400, 401, 429, 503 |
 | GET | /auth/me | customer, partner, admin | Current identity and own partner profile. | 200 | 400, 401, 403, 429, 503 |
 | POST | /orders | customer | Create PENDING own order; idempotency key replay returns original/current order (201); changed payload 409. | 201 | 400, 401, 403, 409, 429, 503 |
 | GET | /orders/my | customer | Own orders only. | 200 | 400, 401, 403, 429, 503 |
@@ -57,3 +58,5 @@ Nonempty bodies require application/json and are limited to 20 KiB. Invalid JSON
 Under /api/v1, POST /auth/register returns 201 and POST /auth/login returns 200. Both return data.{token,user,partnerProfile}. GET /auth/me returns 200 with data.{user,partnerProfile}. The standard ok envelope applies. The user DTO contains id, name, role and isActive. The partner DTO contains id, userId, name, vehicleType, isOnline, isAvailable, activeOrderId and lastLocationAt. Other roles receive a null partnerProfile. All auth responses have Cache-Control: no-store.
 
 Closed registration returns 403 REGISTRATION_CLOSED before service lookup. In isolated open mode, unknown fields, admin role and invalid input return 400 VALIDATION_ERROR. A normalized duplicate email returns 409 DUPLICATE_EMAIL. Bad credentials, including inactive accounts at login, return 401 INVALID_CREDENTIALS. Missing bearer authorization returns 401 AUTH_REQUIRED. Invalid tokens and missing/inactive subjects return 401 INVALID_TOKEN. Dependency and global HTTP errors follow the common mapping.
+
+POST /api/v1/auth/logout returns `{"ok":true,"data":{"revoked":true}}` with no-store after a majority write. A replay on /auth/me receives 401 INVALID_TOKEN. Missing authorization receives 401 AUTH_REQUIRED. An expired token, a pre-v0.3.0 token, or a deleted/inactive subject receives 401 INVALID_TOKEN. An unavailable revocation store yields 503 SERVICE_UNAVAILABLE. The existing 404 NOT_FOUND disclosure rule applies to allowed roles on owner-scoped resources. Login and registration share budgets of 10 attempts per 15 minutes for each socket peer and each valid normalized address. A rejected attempt receives 429 RATE_LIMITED and Retry-After in seconds.

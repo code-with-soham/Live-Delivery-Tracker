@@ -1,6 +1,6 @@
 # Foundation dependencies
 
-Node 22.20.0 (22.x LTS) and npm 11.4.1 produced the clean-install evidence on Windows. PowerShell 7.4+ runs the schema fixtures. The local shell was 7.6.9. Node and npm pins describe the tested environment. Review newer security patches before production use. [Node release schedule](https://nodejs.org/en/about/previous-releases)
+Day 7 uses Node 22.23.5 and npm 11.4.1. The original Day 3 clean-install evidence below used Node 22.20.0 on Windows. PowerShell 7.4+ runs the schema fixtures. The local shell was 7.6.9. Node and npm pins describe the tested environment. Review newer security patches before production use. [Node release schedule](https://nodejs.org/en/about/previous-releases)
 
 Each row uses the publisher's exact npm registry manifest. Strict peer resolution is enabled in .npmrc. The complete installed tree passed `npm ls --all`. Some tools declare optional peers for integrations outside this project.
 
@@ -49,3 +49,5 @@ Day 5 uses the pinned Express 5.3.0, Helmet 8.3.0, cors 2.8.6, express-rate-limi
 ## Day 6 runtime
 
 The current pin is Node 22.23.5 LTS, the November 11 security release. npm remains 11.4.1. CI selects Node from .nvmrc. Strict-engine installation, bcrypt 6.0.0 native hashing on Windows x64, jsonwebtoken 9.0.3 and the existing Mongoose 9.13.2 / MongoDB driver 7.9.1 worked on this pin. No direct package versions changed. Both npm audits returned zero known package vulnerabilities. Node's next 22.x security release is scheduled for on or shortly after December 9, 2026. [22.23.5 release](https://nodejs.org/en/blog/release/v22.23.5) · [December announcement](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases)
+
+Day 7 uses the pinned runtime and existing packages. Node crypto provides session IDs and ephemeral HMAC keys. express-rate-limit supplies peer IP normalization. Mongoose and the existing driver persist revocation and TTL. The manifest changes add the isolated test:security:db script. The root dependency lock remains unchanged. [Verification](DAY_07_REVIEW.md)

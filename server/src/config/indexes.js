@@ -56,6 +56,10 @@ export async function initializeIndexes(models) {
         );
       }
     }
+    if (model.modelName === "RevokedSession" && (await model.exists({}))) {
+      // Never introduce retention retroactively to an unverified populated collection.
+      await verifyIndexes({ RevokedSession: model });
+    }
     await model.createIndexes();
   }
   return verifyIndexes(models);

@@ -1,6 +1,6 @@
 # Reliability, observability and scale limits
 
-**Baseline:** 0.1.0 · 2026-12-02 · Proposed, not implemented
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 MVP one Node instance, MongoDB durable truth. GPS accepted floor 2.5s and client cadence 3s; at 20 active partners nominal ~6.7 fixes/sec, 10min ~4,000 fixes maximum (before filtering), plus history subset; estimate only, not a benchmark. Track accepted/rejected counts, reason codes, p50/p95 receipt-to-emit, socket count, room count, reconnects, DB transaction abort/retry rate, readiness, history document count and storage; avoid high-cardinality IDs as metric labels. Redact token/coordinates/contact. Health check process only; readiness requires DB primary/connectivity/index baseline/transaction smoke at startup; no expensive transaction every health probe. On SIGTERM stop accepting, stop jobs, close sockets/server/DB after bounded drain. Stale monitor shows freshness; do not force release active order on disconnect; admin resolve FAILED when appropriate. Offer timeout sweeper CAS every 10s.
@@ -9,4 +9,6 @@ Storage: latest overwrites, sampled trail + TTL; measure actual bytes/doc/index 
 
 Day 5 startup verifies indexes once and completes a read-only snapshot transaction. The readiness probe first checks connection state, shares one outstanding primary ping, imposes a one-second caller deadline, and caches success or failure for 500 ms. A disconnected state overrides the cache immediately. A timed-out outstanding command retains its slot until it settles. Liveness uses no database calls. Operational probes return no-store. Re-run db:verify to detect later index drift. Both public routes share the general IP limit.
 
-Day 6 provisioning runs separately from server startup. A repeat for the same role preserves the account. Role mismatch and missing partner profile require operator review. Use the ignored admin settings or masked standard-input procedure in [SETUP](SETUP.md#private-demo-account-provisioning). The general limiter applies to login; auth-specific throttling is pending Day 7.
+Day 6 provisioning runs separately from server startup. A repeat for the same role preserves the account. Role mismatch and missing partner profile require operator review. Use the ignored admin settings or masked standard-input procedure in [SETUP](SETUP.md#private-demo-account-provisioning). Login and registration also use the Day 7 credential budgets.
+
+Inspect Retry-After and the request ID for auth 429s. Window/capacity responses identify the earliest applicable retry, and work saturation suggests one second. Counters are process-local and reset on restart. MongoDB revocations survive restart. Keep the server and DB clocks synchronized. Run db:verify before enabling traffic after migration or restoration. If logout returns 503, a client cannot claim server-side revocation. Retry with the same valid token. If revocation records are lost, rotate the signing secret and require fresh sign-in before resuming service. [Day 7 review](DAY_07_REVIEW.md)

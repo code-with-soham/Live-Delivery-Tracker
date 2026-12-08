@@ -20,6 +20,7 @@ export function requestLog(log) {
         outcome: res.writableFinished ? "finished" : "aborted",
         durationMs: Math.round(performance.now() - start),
         code: res.locals.errorCode,
+        securityEvent: res.locals.securityEvent,
       });
     }
     res.once("finish", complete);

@@ -1,6 +1,6 @@
 # Deployment, configuration and rollback
 
-**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 Proposed topology per handbook: Vercel static Vite SPA, Render single always-at-most-one active backend instance, Atlas replica-set cluster; local replica-set fallback required. No paid service assumed; current availability, quotas, sleep, network egress and plan terms must be verified before D29. No deployment performed. Keep static frontend separate from long-lived Socket.IO; do not host the stateful server in short-lived functions.
@@ -17,4 +17,4 @@ Day 4 exercised the existing isolated Atlas database from the development machin
 
 Day 5 serves the development API on 127.0.0.1. Use root /health for liveness and /ready for workload readiness. Allow the HTTP drain interval of five seconds plus time for DB disconnect before forcing process termination. Review the actual trusted proxy topology and public bind configuration before a future hosted deployment.
 
-The current local Node pin is 22.23.5 with npm 11.4.1. Review the next Node 22.x security release before any later hosted rollout. Day 6 authentication is verified on loopback with private registration closed. Public exposure and auth-specific limits remain later gates.
+The current local Node pin is 22.23.5 with npm 11.4.1. Review the next Node 22.x security release before any later hosted rollout. Day 6 authentication is verified on loopback with private registration closed. Day 7 adds process-local credential budgets and durable session revocation. Hosted deployment remains a later gate. Keep one serving process and follow the [v0.3.0 cutover](SETUP.md). Rolling back to v0.2.0 requires invalidating all outstanding JWTs first because the old server cannot enforce the revocation store.

@@ -4,6 +4,8 @@ import { orderSchema } from "./Order.js";
 import { locationSchema } from "./LocationHistory.js";
 import { notificationSchema } from "./Notification.js";
 
+import { revokedSessionSchema } from "./RevokedSession.js";
+
 export function modelsFor(connection, prefix = "") {
   return Object.fromEntries(
     [
@@ -12,6 +14,7 @@ export function modelsFor(connection, prefix = "") {
       ["Order", orderSchema, "orders"],
       ["LocationHistory", locationSchema, "locationHistory"],
       ["Notification", notificationSchema, "notifications"],
+      ["RevokedSession", revokedSessionSchema, "revokedSessions"],
     ].map(([name, schema, collection]) => [
       name,
       connection.model(name, schema, prefix + collection),

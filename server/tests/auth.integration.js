@@ -28,7 +28,11 @@ try {
   db = await developmentConnection();
   const models = modelsFor(db, prefix);
   const { User, DeliveryPartner } = models;
-  const targets = { User, DeliveryPartner };
+  const targets = {
+    User,
+    DeliveryPartner,
+    RevokedSession: models.RevokedSession,
+  };
   for (const model of Object.values(targets)) {
     const name = model.collection.name;
     assert.ok(name.startsWith(prefix));

@@ -1,6 +1,6 @@
 # Debugging and incident playbook
 
-**Baseline:** 0.1.0 · 2026-12-02 · Proposed, not implemented
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 Method: reproduce with synthetic fixture, record exact command/error/version and correlation ID, isolate layer (UI/HTTP/socket/service/DB/vendor), inspect minimal logs without tokens/GPS, create failing test, fix smallest issue, rerun, update progress/changelog and regression case. Avoid deleting DB or broad refactors to make error disappear.
@@ -24,3 +24,5 @@ Incident handling: if cross-order leak or inconsistent reservation, stop demo/di
 If startup exits 1, check the reported configuration field names, the loopback port, and `npm run db:verify`. If /health is 200 and /ready is 503, verify database availability and allow the 500 ms readiness cache to refresh. For a request error, use its X-Request-Id to find the structured HTTP record. An aborted response has a null completion status. Share the request ID and error code when reporting an incident.
 
 For private registration, 403 REGISTRATION_CLOSED is expected. A generic login 401 can indicate wrong credentials, a missing account or a disabled account. Use the request ID and controlled local account inspection. For /auth/me, check header format, issuer/audience, time and current account activation privately. Keep JWTs, signing material, request bodies and password hashes out of support logs.
+
+For a protected request, use the request ID and securityEvent. Missing credentials give 401 AUTH_REQUIRED. Revoked, expired or pre-migration tokens give 401 INVALID_TOKEN. A changed role can yield 403 FORBIDDEN and a foreign resource can yield 404 NOT_FOUND. Check db:verify and readiness on a 503. A full auth window, full counter map or busy bcrypt slots can yield 429. Wait for Retry-After. Keep credentials, tokens, emails, GPS, DB URIs and request bodies out of diagnostics. [Day 7 cases](DAY_07_REVIEW.md)

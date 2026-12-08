@@ -18,6 +18,13 @@ function validOrigin(value) {
     return false;
   }
 }
+const boundedCount = (max, fallback) =>
+  z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.int().min(1).max(max))
+    .default(fallback);
 const schema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]),
@@ -26,6 +33,8 @@ const schema = z
       .regex(/^\d+$/)
       .transform(Number)
       .pipe(z.number().int().min(1).max(65535)),
+    AUTH_COUNTER_CAPACITY: boundedCount(16384, 4096),
+    AUTH_MAX_CONCURRENT: boundedCount(4, 2),
     MONGO_URI: z.string().refine(validUri),
     JWT_SECRET: z
       .string()

@@ -1,6 +1,6 @@
 # Product Requirements Document — Live Delivery Tracker
 
-**Baseline:** 0.2.0 | Approved specification | Application implementation pending
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 ## Product brief
@@ -44,3 +44,5 @@ Track order completion ratio (synthetic/demo), dispatch success/no-candidate/con
 
 ## Acceptance / release
 All P0 + P1 above implemented and verified or explicitly waived by maintainer (security/consistency cannot be waived). Three-role E2E + unauthorized observer + race/restart tests; 7-day TTL index and application cutoff verified; no critical security defect; README reproducible, sample synthetic data, accessible UI, demo script. See TESTING and TRACEABILITY. Proposed baseline must be reviewed before D3. No live production claims or paid dependencies implied.
+
+The approved Day 7 amendment extends FR-01 and FR-02 with session-specific server logout. After an acknowledged logout, a copied bearer from that session must fail a protected request across process restarts. Other active sessions keep their existing expiry. Existing users sign in again at the v0.3.0 cutover. [Decision](DECISIONS.md)

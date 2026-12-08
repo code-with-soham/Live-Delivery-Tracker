@@ -10,6 +10,7 @@ const catalogue = {
   VALIDATION_ERROR: [400, "Invalid input"],
   FORBIDDEN: [403, "Forbidden"],
   NOT_FOUND: [404, "Not found"],
+  INVALID_TRANSITION: [409, "Invalid transition"],
   DUPLICATE_EMAIL: [409, "Email already registered"],
   PAYLOAD_TOO_LARGE: [413, "Payload too large"],
   RATE_LIMITED: [429, "Too many requests"],
@@ -17,9 +18,10 @@ const catalogue = {
   SERVICE_UNAVAILABLE: [503, "Service unavailable"],
 };
 export class AppError extends Error {
-  constructor(code) {
+  constructor(code, securityEvent) {
     super(code);
     this.code = code;
+    this.securityEvent = securityEvent;
   }
 }
 function classify(err) {
@@ -54,6 +56,23 @@ export function errorHandler(err, req, res, next) {
   void next; // Express identifies error handlers by their four arguments.
   const code = classify(err);
   res.locals.errorCode = code;
+  const category = {
+    INVALID_CREDENTIALS: "authentication_failed",
+    AUTH_REQUIRED: "authentication_failed",
+    INVALID_TOKEN:
+      err.securityEvent === "account_inactive"
+        ? "account_inactive"
+        : "invalid_token",
+    FORBIDDEN: "authorization_denied",
+    RATE_LIMITED: "rate_limited",
+    NOT_FOUND:
+      err.securityEvent === "authorization_denied"
+        ? "authorization_denied"
+        : undefined,
+  }[code];
+  if (category) res.locals.securityEvent = category;
+  if (code === "RATE_LIMITED" && Number.isSafeInteger(err.retryAfter))
+    res.set("Retry-After", String(err.retryAfter));
   if (res.headersSent) {
     res.destroy();
     return;

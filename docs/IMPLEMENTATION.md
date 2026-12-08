@@ -1,6 +1,6 @@
 # 30-day implementation roadmap and release gates
 
-**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 3–5 focused hours/day as in handbook; schedule is an estimate, not deadline. Backend first, then real-time backend, then UI. Each day: read requirements, implement bounded scope, run relevant tests, review diff, update docs and PROGRESS, commit after human review. No day marked done without evidence. If a gate fails, do not skip ahead.
@@ -40,3 +40,5 @@
 
 ## Gates
 G0 D1–2: requirements/decisions reviewed, contracts consistent. G1 D3–7: environment + auth + readiness. G2 D8–14: lifecycle REST and 100 assignment race repetitions; no UI until core backend passes. G3 D15–18: room isolation, persistence, reconnect and terminal tests. G4 D19–26: UI, live tracking, full role workflow. G5 D27–30: security, automation, load baseline, reproducible local demo and optional cloud. Mark blocked if prerequisites missing; update plan when estimates change. Never hide failures or skip a security gate to meet the 30-day estimate.
+
+Day 7 passed the local foundation checks under the approved REST v0.3.0 session amendment. G1 awaits maintainer acceptance. T04, T05 and T20 have partial feature evidence. The next separately authorized slice is customer order creation with idempotency, own list/detail and PENDING cancellation. [Gate checklist](DAY_07_REVIEW.md)

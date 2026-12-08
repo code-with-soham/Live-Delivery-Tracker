@@ -26,7 +26,7 @@ function Check-Refs($node, $root) {
 }
 foreach ($doc in $catalog.Values) { Check-Refs $doc $doc }
 $ops = @($api.paths.Values | ForEach-Object { $_.Values } | ForEach-Object { $_.operationId })
-Check (($ops | Sort-Object -Unique).Count -eq 26 -and $ops.Count -eq 26) 'REST operations'
+Check (($ops | Sort-Object -Unique).Count -eq 27 -and $ops.Count -eq 27) 'REST operations'
 Check ($socket.events.Count -eq 7 -and $state.states.Count -eq 9 -and $state.transitions.Count -eq 17) 'catalog inventory'
 foreach ($edge in $state.transitions) {
     Check ($edge.from -in $state.states -and $edge.to -in $state.states -and $edge.from -notin $state.terminal) 'state transition'
@@ -68,5 +68,9 @@ $errorAck=@{ok=$false;error=@{code='INACTIVE_TRACKING';message='Tracking unavail
 Example 'inactive error' $ack $errorAck $true $socket['$defs']
 Example 'error excludes snapshot' $ack ($errorAck + @{data=$snapshot}) $false $socket['$defs']
 Check ($api.paths['/auth/register'].post.responses.Contains('403')) 'registration closed response'
+$logout = ResponseData $api.paths['/auth/logout'].post
+Example 'session revoked acknowledgement' $logout @{revoked=$true} $true
+Example 'logout excludes private session identifiers' $logout @{revoked=$true;jti='private'} $false
+Check ($api.info.version -eq '0.3.0') 'session amendment version'
 Check ($state.maxAssignmentsPerOrder -eq 20) 'assignment cap'
 Write-Output 'PASS contract inventory, internal references, operation bindings and policy constants'

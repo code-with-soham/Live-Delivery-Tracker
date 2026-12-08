@@ -5,8 +5,14 @@ export const passwordSchema = z
     (value) =>
       Array.from(value).length >= 8 && Buffer.byteLength(value, "utf8") <= 72,
   );
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254)
+  .pipe(z.email());
 const credentials = {
-  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+  email: emailSchema,
   password: passwordSchema,
 };
 const name = z

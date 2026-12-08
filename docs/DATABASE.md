@@ -1,9 +1,9 @@
 # Data model, indexes and transactional invariants
 
-**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
-All IDs ObjectId in DB; wire strings. Dates BSON UTC; wire ISO 8601. GeoJSON Point `coordinates:[longitude,latitude]`; exactly two finite numbers, longitude [-180,180], latitude [-90,90]. Reusable strict schema for all points; no fabricated [0,0] defaults. `null`/absent location until consent and valid fix; exclude absent from geo search. Mongoose schema validation plus strict Zod input. API named latitude/longitude; Leaflet [latitude,longitude].
+Domain entity IDs use ObjectId in MongoDB and strings on the wire. Revoked sessions use their UUIDv4 jti as a string primary key. Dates BSON UTC; wire ISO 8601. GeoJSON Point `coordinates:[longitude,latitude]`; exactly two finite numbers, longitude [-180,180], latitude [-90,90]. Reusable strict schema for all points; no fabricated [0,0] defaults. `null`/absent location until consent and valid fix; exclude absent from geo search. Mongoose schema validation plus strict Zod input. API named latitude/longitude; Leaflet [latitude,longitude].
 
 ```mermaid
 erDiagram
@@ -20,6 +20,7 @@ erDiagram
 | deliveryPartners | userId, vehicleType, isOnline=false, isAvailable=false, activeOrderId?, location?, lastSampleAt?, lastLocationAt?, lastAccuracyMeters?, consentAt?, lastGpsAcceptedAt? | unique userId; location 2dsphere; isOnline/isAvailable/lastLocationAt; unique partial activeOrderId where ObjectId |
 | orders | customerId, partnerId?, pickupAddress, dropoffAddress, pickupLocation, dropoffLocation, packageNotes?, status, statusHistory[], version=0, assignmentEpoch=0, trackingSeq=0, latestLocation?, offerExpiresAt?, isActiveAssignment=false, createKey, createRequestHash, rejectedPartnerIds[], createdAt, updatedAt | unique (customerId,createKey); unique partial partnerId where isActiveAssignment=true; customerId/createdAt; partnerId/status; status/createdAt; status/offerExpiresAt |
 | locationHistory | orderId, partnerId, assignmentEpoch, trackingSeq, location, accuracyMeters, sampleAt, recordedAt | unique (orderId,trackingSeq); orderId/recordedAt; single-field TTL recordedAt 604800s |
+| revokedSessions | _id (UUIDv4 string), expiresAt (UTC expiry for cleanup) | unique default _id index and single-field TTL expiresAt with expireAfterSeconds 0 |
 | notifications | userId, orderId, version, type, message, isRead=false, createdAt, updatedAt | unique (userId,orderId,version,type); userId/isRead/createdAt |
 
 Order `statusHistory` entry: status, from?, operation, assignmentEpoch, changedBy (userId or null for system), timestamp, note?; append on lifecycle mutation only; cap transition retries through max 20 assignments per order (count committed PENDING-to-ASSIGNED entries in the same transaction; otherwise explicit cancel/new order), not silent truncation. `latestLocation`: latitude/longitude converted to GeoJSON internally, accuracy, sampleAt, receivedAt, assignmentEpoch, trackingSeq. Snapshot only current assignment; remove on release/terminal; trail separate. Customer can read historic order-specific trail for 7 days from recordedAt (including prior accepted segments) but not current partner profile; filter by age at read regardless of delayed TTL. Order retains past partnerId on terminal for history; unassign clears it, partner history uses statusHistory assignment metadata (record affected partnerId and the association’s epoch on assign and release, even when the order epoch advances). Pair entries by assignment epoch for former-partner history. Derive release outcome from operation and terminal state. No raw GPS in history entries or notifications.
@@ -38,7 +39,7 @@ Register partner + profile transactionally. Assignment, rejection, admin unassig
 
 ## Day 4 implementation
 
-The five collection names and BSON fields in the table above correspond to the schemas under server/src/models. `modelsFor(connection)` binds the schemas to their explicit collection names. All five schemas reject unknown fields. Users, orders and notifications have Mongoose-managed timestamps. The default user projection excludes passwordHash. The baseline specifies activation via isActive and contains no separate token revision counter.
+The five Day 4 collection names and BSON fields correspond to the schemas under server/src/models. `modelsFor(connection)` binds the schemas to their explicit collection names. All five schemas reject unknown fields. Users, orders and notifications have Mongoose-managed timestamps. The default user projection excludes passwordHash. The baseline specifies activation via isActive and contains no separate token revision counter.
 
 Order assignment history resides in statusHistory. The assignmentCount virtual derives the number of committed PENDING-to-ASSIGNED entries from that array. Document validation rejects a twenty-first entry. Future lifecycle services must also check the count and update version, epoch, custody state, reservation and notifications inside the transaction. Release history records the affected profile and association epoch. Offer expiration uses offerExpiresAt. For latestLocation the embedded point is `location`, accompanied by accuracy, sampleAt, receivedAt, assignmentEpoch and trackingSeq.
 
@@ -47,3 +48,5 @@ Point coordinates preserve numeric input types for validation. API input convers
 Actual index keys, partial filters, uniqueness and retention observations are in the [verification record](DAY_04_REVIEW.md).
 
 Day 6 uses the established normalized unique email index and unique partner userId index. Login explicitly selects passwordHash; ordinary identity/profile queries use the default projection. Creation of a partner profile and its user commits atomically. The API constructs allowlisted identity DTOs. The run-owned integration fixture verified rollback after a profile write rejection and the native email constraint during concurrent registration.
+
+The v0.3.0 additive migration creates revokedSessions on the approved development replica set. A revocation row has just the session key and a deletion date five minutes after JWT expiry to tolerate small clock differences. Keep application and database clocks synchronized. A primary check denies revoked sessions immediately, independent of the TTL sweep. Initialize before serving v0.3.0 and verify all 24 indexes. The initializer refuses to introduce unverified TTL settings on populated session storage. Restore from lost revocation data requires invalidating outstanding credentials before serving again. [Cutover procedure](SETUP.md)

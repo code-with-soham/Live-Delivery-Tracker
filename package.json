@@ -27,6 +27,7 @@
     "test:db": "npm run test:db -w server",
     "test:db:ttl": "npm run test:db:ttl -w server",
     "provision": "npm run provision -w server --",
+    "test:security:db": "npm run test:security:db -w server",
     "test:auth:db": "npm run test:auth:db -w server"
   },
   "devDependencies": {

@@ -68,7 +68,7 @@ try {
       const indexes = await initializeIndexes(models);
       assert.deepEqual(
         indexes.map((row) => row.indexes.length),
-        [3, 5, 7, 4, 3],
+        [3, 5, 7, 4, 3, 2],
       );
     },
   );

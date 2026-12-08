@@ -2,7 +2,7 @@
 
 Live Delivery Tracker is a MERN delivery-tracking project. The Day 3 foundation includes a React/Vite shell and a local Express listener. The Day 4 database foundation includes five Mongoose models and verified Atlas indexes and transactions. Day 5 adds a validated Express startup path, redacted request logs, and root liveness and readiness probes.
 
-The backend implements private-demo authentication at `/api/v1/auth/register`, `/api/v1/auth/login` and `/api/v1/auth/me`. See [Day 6 verification](docs/DAY_06_REVIEW.md) and [private account provisioning](docs/SETUP.md#private-demo-account-provisioning).
+The private-demo backend implements registration, login, current identity and session-specific logout under `/api/v1/auth`. Contract v0.3.0 checks MongoDB for account and revocation state on protected requests. [Day 7 security and G1 evidence](docs/DAY_07_REVIEW.md) · [Private account provisioning](docs/SETUP.md#private-demo-account-provisioning)
 
 ## Start here
 1. Read [PRD](docs/PRD.md), [source review](docs/SOURCE_REVIEW.md), and [decisions](docs/DECISIONS.md). Baseline 0.2.0 records the approved Day 1 decisions.
@@ -23,6 +23,7 @@ Use Node 22.23.5, npm 11.4.1 and PowerShell 7.4+ from the repository root. The [
 | `npm run format` / `npm run format:check` | Write or check formatting for scaffold files |
 | `npm run contracts:check` | Validate OpenAPI 3.1 and run the Day 2 examples and inventory checks |
 | `npm test` | Run client and server smoke tests plus offline model and configuration tests |
+| `npm run test:security:db` | Verify isolated Atlas ownership, session revocation across processes and expiry cleanup |
 | `npm run build` | Build client/dist and syntax-check the server entry files |
 | `npm start -w server` | Run the server without watch mode |
 | `npm run db:indexes` | Create missing collections and declared indexes on the development replica set, then verify metadata |

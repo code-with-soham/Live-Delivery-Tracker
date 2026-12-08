@@ -1,6 +1,6 @@
 # Test strategy, edge-case matrix and acceptance evidence
 
-**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 Vitest for pure units and integration; Supertest with real replica-set test DB; socket.io-client with actual server; Playwright three isolated browser contexts; synthetic GPS simulator. Never use production DB or live personal data. Test transaction abort, indexes and concurrent writes against real Mongo replica set, not mocks. Unit fake clock for deterministic thresholds. Test contract response validation with OpenAPI-compatible validator and per-event JSON Schema; verify runtime Zod matches contracts. Target 80% domain-service line coverage; critical cases required regardless of coverage.
@@ -64,3 +64,9 @@ The client smoke renders the heading. The server smoke sends a request through E
 `npm test` runs credential-free configuration, middleware, error, readiness and lifecycle tests, including an occupied port, an unfinished request, a late ping and a client abort. The separate live HTTP smoke opens a loopback listener against the isolated database, checks both public probes and the unknown-route envelope, then closes only its own connection to verify the 503/200 split. [Commands and results](DAY_05_REVIEW.md)
 
 Day 6 verified T01–T03 at the HTTP and database boundaries. `npm test` runs 35 new synthetic auth cases in addition to the previous 66. `npm run test:auth:db` uses randomly scoped collections to exercise concurrent signup, private provisioning and all-role login, current identity, stored bcrypt hashes, forced profile rollback and cleanup. Secrets stay in memory. [Exact commands and outcomes](DAY_06_REVIEW.md)
+
+## Day 7 security evidence
+
+Run `npm.cmd test -w server -- tests/security.test.js` for 20 focused cases. The full offline suite also retains the 101 existing tests and adds two configuration boundary cases, for 123 total. Run `npm.cmd run test:security:db` against an approved development replica set for real role changes, notification ownership, cross-process replay, TTL removal and fail-closed storage checks. It drops a TTL index only on its own temporary collection, then verifies cleanup.
+
+T04 covers owner/foreign/missing objects and private former-partner projections in policy fixtures. T05 covers credential admission, strict input, ObjectIds, pagination and the existing body guard. T20 covers active account/role reload, token expiry and session revocation on REST. Production order endpoints, transactional rechecks and passive socket receipt have later acceptance cases. [Commands, results and limits](DAY_07_REVIEW.md)

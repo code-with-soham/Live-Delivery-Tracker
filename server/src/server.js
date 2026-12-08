@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { accountStore } from "./auth/accounts.js";
+import { authLimits } from "./auth/limits.js";
 import { authRoutes } from "./auth/routes.js";
 import { authService } from "./auth/service.js";
 import { createApp } from "./app.js";
@@ -90,6 +91,10 @@ export async function startServer({
           clientOrigin: config.CLIENT_ORIGIN,
           isReady: ready.check,
           log,
+          limits: authLimits({
+            capacity: config.AUTH_COUNTER_CAPACITY,
+            concurrent: config.AUTH_MAX_CONCURRENT,
+          }),
           router: authRoutes(authService(config, accountStore(db))),
         }),
       );

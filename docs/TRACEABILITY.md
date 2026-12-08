@@ -1,6 +1,6 @@
 # Requirements traceability and release evidence
 
-**Baseline:** 0.2.0 | Approved specification | Day 4 database foundation verified
+**Contract versions** · REST v0.3.0 · State, GPS and socket catalogs v0.2.0
 
 
 All rows initially Planned; test IDs map to TESTING.md. Update status and evidence links only after actual execution.
@@ -10,7 +10,7 @@ The [Day 1 review](DAY_01_REVIEW.md) maps approved negative cases to existing re
 | Requirement | Day(s) | Tests | Status |
 |---|---|---|---|
 | FR-01 | D4,D6 | T01–T03 | Verified for the backend on isolated fixtures, including provisioning, all three role logins and current identity. [Day 6 evidence](DAY_06_REVIEW.md) |
-| FR-02 | D7,D15,D27 | T04,T05,T17,T18,T20 | Planned |
+| FR-02 | D7,D15,D27 | T04,T05,T17,T18,T20 | In progress. Verified REST identity, shared role/ownership policies, session revocation and credential admission. Order routes, socket isolation and full abuse cases pending. [Day 7 evidence](DAY_07_REVIEW.md) |
 | FR-03 | D8 | T06 | Planned |
 | FR-04 | D8–D10 | T04,T07 | Planned |
 | FR-05 | D9,D21 | T08,T09,T27 | Planned |
