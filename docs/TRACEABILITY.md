@@ -10,18 +10,18 @@ The [Day 1 review](DAY_01_REVIEW.md) maps approved negative cases to existing re
 | Requirement | Day(s) | Tests | Status |
 |---|---|---|---|
 | FR-01 | D4,D6 | T01–T03 | Verified for the backend on isolated fixtures, including provisioning, all three role logins and current identity. [Day 6 evidence](DAY_06_REVIEW.md) |
-| FR-02 | D7,D15,D27 | T04,T05,T17,T18,T20 | In progress. Verified REST identity, shared role/ownership policies, session revocation and credential admission. Order routes, socket isolation and full abuse cases pending. [Day 7 evidence](DAY_07_REVIEW.md) |
-| FR-03 | D8 | T06 | Planned |
-| FR-04 | D8–D10 | T04,T07 | Planned |
+| FR-02 | D7,D15,D27 | T04,T05,T17,T18,T20 | In progress. Verified REST identity, shared role/ownership policies, session revocation and credential admission. Day 8 verified owner/foreign detail and cancel, current/former partner scope and session checks on the real routes. Socket isolation, trail access and full abuse cases remain pending. [Order evidence](DAY_08_REVIEW.md) [Day 7 evidence](DAY_07_REVIEW.md) |
+| FR-03 | D8 | T06 | Verified locally. Native create races, normalization, GeoJSON, cross-customer keys and replay after cancellation. [Day 8](DAY_08_REVIEW.md) |
+| FR-04 | D8–D10 | T04,T07 | In progress. Own list/detail and shared detail verified. Admin lists and partner active/history endpoints pending. [Day 8](DAY_08_REVIEW.md) |
 | FR-05 | D9,D21 | T08,T09,T27 | Planned |
 | FR-06 | D11 | T10 | Planned |
 | FR-07 | D12 | T12–T14 | Planned |
-| FR-08 | D10,D12,D13 | T11,T15,T16 | Planned |
+| FR-08 | D8,D10,D12,D13 | T11,T15,T16 | In progress. Only the PENDING cancellation transition, stale-version handling and rollback are verified. [Day 8](DAY_08_REVIEW.md) |
 | FR-09 | D16,D18,D21 | T19,T21,T22 | Planned |
 | FR-10 | D15–D17 | T18,T25 | Planned |
 | FR-11 | D17,D23 | T23,T29,T34 | Planned |
 | FR-12 | D22–D26 | T28,T29,T32 | Planned |
-| FR-13 | D13,D25 | T24 | Planned |
+| FR-13 | D8,D13,D25 | T24 | In progress. Atomic PENDING cancellation notification verified. Other transitions, listing, marking read and reconnect remain pending. [Day 8](DAY_08_REVIEW.md) |
 | FR-14 | D16,D25 | T31 | Planned |
 | FR-15 | D18 | T26 | Planned |
 | FR-16 | D13 | T15,T16,T25 | Planned |

@@ -2,6 +2,8 @@ import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { accountStore } from "./auth/accounts.js";
 import { authLimits } from "./auth/limits.js";
+import { orderRoutes } from "./orders/routes.js";
+import { orderService } from "./orders/service.js";
 import { authRoutes } from "./auth/routes.js";
 import { authService } from "./auth/service.js";
 import { createApp } from "./app.js";
@@ -85,6 +87,7 @@ export async function startServer({
     const db = await connect(config.MONGO_URI);
     if (!stopping) await verify(db);
     if (!stopping) {
+      const auth = authService(config, accountStore(db));
       server.on(
         "request",
         createApp({
@@ -95,7 +98,7 @@ export async function startServer({
             capacity: config.AUTH_COUNTER_CAPACITY,
             concurrent: config.AUTH_MAX_CONCURRENT,
           }),
-          router: authRoutes(authService(config, accountStore(db))),
+          router: [authRoutes(auth), orderRoutes(auth, orderService(db))],
         }),
       );
       ready.enable(db);

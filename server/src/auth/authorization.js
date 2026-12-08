@@ -6,14 +6,21 @@ export function bearerHeader(req) {
     throw new AppError("INVALID_TOKEN");
   return req.get("authorization");
 }
-export function authenticate(service, onVerified) {
-  return async (req, res, next) => {
-    const dto = await service.me(bearerHeader(req));
-    req.identity = Object.freeze({
+export async function currentIdentity(service, req) {
+  const dto = await service.me(bearerHeader(req));
+  return {
+    dto,
+    identity: Object.freeze({
       userId: dto.user.id,
       role: dto.user.role,
       partnerId: dto.partnerProfile?.id ?? null,
-    });
+    }),
+  };
+}
+export function authenticate(service, onVerified) {
+  return async (req, res, next) => {
+    const { dto, identity } = await currentIdentity(service, req);
+    req.identity = identity;
     if (onVerified) return onVerified(req, res, dto);
     next();
   };

@@ -90,3 +90,5 @@ Run `npm.cmd run test:auth:db` for the isolated fixture suite. For ordinary demo
 ## Day 7 local cutover
 
 Use Node 22.23.5 and npm 11.4.1. Stop the old single process, run `npm.cmd run db:indexes` and `npm.cmd run db:verify` against the approved development replica set, then start the v0.3.0 server on loopback. Existing accounts sign in again because old tokens have no jti. No account backfill is needed. Run `npm.cmd run test:security:db` for the disposable real-DB session suite. Set AUTH_COUNTER_CAPACITY (1–16384, default 4096 per map) and AUTH_MAX_CONCURRENT (1–4, default 2) only in the backend environment. Each auth attempt budget is 10 per 15 minutes, shared across credential routes.
+
+Run `npm.cmd run test:orders:db` from the root with the existing development replica-set environment, Node 22.23.5, npm 11.4.1 and PowerShell 7. The suite needs the configured loopback listener port free and creates five UUID-prefixed fixture collections. It checks live DTOs with PowerShell Test-Json. The normal development server uses the existing six collections and indexes. [Day 8 verification](DAY_08_REVIEW.md)

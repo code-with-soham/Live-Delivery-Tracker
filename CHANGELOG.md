@@ -1,6 +1,10 @@
 # Changelog
 All meaningful changes listed here. Proposed docs versions distinct from implemented app release.
 
+## Unreleased - Day 8 customer orders
+
+- Implemented idempotent creation, scoped listing and detail, and transactional PENDING cancellation with a durable customer notification. Verified the create and cancellation races against Atlas. The maintainer accepted G1. [Day 8 review](docs/DAY_08_REVIEW.md)
+
 ## Unreleased - Day 7 authentication security
 
 - Added shared REST authentication, role and ownership checks, strict request validation, bounded credential admission and sanitized security events.

@@ -4,6 +4,8 @@ Live Delivery Tracker is a MERN delivery-tracking project. The Day 3 foundation 
 
 The private-demo backend implements registration, login, current identity and session-specific logout under `/api/v1/auth`. Contract v0.3.0 checks MongoDB for account and revocation state on protected requests. [Day 7 security and G1 evidence](docs/DAY_07_REVIEW.md) · [Private account provisioning](docs/SETUP.md#private-demo-account-provisioning)
 
+Customers can create orders with an idempotency key, list their orders and read their details. An owner or admin can cancel an unreserved PENDING order. A current partner can read their assigned order. G1 was accepted on December 8, 2026. [Day 8 routes and verification](docs/DAY_08_REVIEW.md)
+
 ## Start here
 1. Read [PRD](docs/PRD.md), [source review](docs/SOURCE_REVIEW.md), and [decisions](docs/DECISIONS.md). Baseline 0.2.0 records the approved Day 1 decisions.
 2. Read [AGENTS.md](AGENTS.md) before asking an AI coding agent to edit the repository. Use [first session prompt](docs/AI_WORKFLOW.md#first-session-prompt).
@@ -23,6 +25,7 @@ Use Node 22.23.5, npm 11.4.1 and PowerShell 7.4+ from the repository root. The [
 | `npm run format` / `npm run format:check` | Write or check formatting for scaffold files |
 | `npm run contracts:check` | Validate OpenAPI 3.1 and run the Day 2 examples and inventory checks |
 | `npm test` | Run client and server smoke tests plus offline model and configuration tests |
+| `npm run test:orders:db` | Exercise order creation, races, privacy, cancellation and rollback through the loopback server on isolated Atlas fixtures |
 | `npm run test:security:db` | Verify isolated Atlas ownership, session revocation across processes and expiry cleanup |
 | `npm run build` | Build client/dist and syntax-check the server entry files |
 | `npm start -w server` | Run the server without watch mode |

@@ -10,6 +10,11 @@ const catalogue = {
   VALIDATION_ERROR: [400, "Invalid input"],
   FORBIDDEN: [403, "Forbidden"],
   NOT_FOUND: [404, "Not found"],
+  VERSION_CONFLICT: [409, "Version conflict"],
+  IDEMPOTENCY_CONFLICT: [
+    409,
+    "Idempotency key already used for a different request",
+  ],
   INVALID_TRANSITION: [409, "Invalid transition"],
   DUPLICATE_EMAIL: [409, "Email already registered"],
   PAYLOAD_TOO_LARGE: [413, "Payload too large"],
@@ -44,6 +49,10 @@ function classify(err) {
   if (err.code === 11000 && err.keyPattern?.email === 1)
     return "DUPLICATE_EMAIL";
   if (
+    err.code === 50 ||
+    err.hasErrorLabel?.("UnknownTransactionCommitResult") ||
+    err instanceof mongoose.mongo.MongoWriteConcernError ||
+    err instanceof mongoose.mongo.MongoOperationTimeoutError ||
     err instanceof DatabaseError ||
     err instanceof mongoose.mongo.MongoNetworkError ||
     err instanceof mongoose.mongo.MongoServerSelectionError ||

@@ -1,6 +1,6 @@
 # Living project status and session log
 
-**REST baseline** v0.3.0. Day 7 verified locally on the isolated Atlas replica set.
+**REST baseline** v0.3.0. Day 8 customer orders verified locally on the isolated Atlas replica set.
 
 
 ## Current snapshot
@@ -9,8 +9,8 @@ Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 p
 | Gate | Status | Evidence / next action |
 |---|---|---|
 | G0 requirements | Verified (documentation) | Approved decisions and Session 002 contract checks |
-| G1 foundation/auth | Awaiting maintainer acceptance | [Day 3–7 local gate evidence](DAY_07_REVIEW.md) |
-| G2 backend | Planned | D8–14 |
+| G1 foundation/auth | Accepted by maintainer, December 8, 2026 | [Day 3–7 local gate evidence](DAY_07_REVIEW.md) |
+| G2 backend | In progress | D8–14 |
 | G3 realtime | Planned | D15–18 |
 | G4 frontend | Planned | D19–26 |
 | G5 release | Planned | D27–30 |
@@ -22,8 +22,8 @@ Day 1 decisions accepted. Day 2 contract reconciliation checked locally. Day 3 p
 - [x] D04 — Verified on the isolated Atlas development replica set. See [Day 4 review](DAY_04_REVIEW.md).
 - [x] D05 — Verified locally, including live Atlas probes. See [Day 5 review](DAY_05_REVIEW.md).
 - [x] D06 — Verified. [Runtime and identity evidence](DAY_06_REVIEW.md).
-- [x] D07 — Local verification complete. G1 closure submitted for maintainer review.
-- [ ] D08 — Planned; see IMPLEMENTATION.md
+- [x] D07 — Local verification complete. G1 accepted by the maintainer on December 8, 2026.
+- [x] D08 — Verified locally. [Customer order and race evidence](DAY_08_REVIEW.md).
 - [ ] D09 — Planned; see IMPLEMENTATION.md
 - [ ] D10 — Planned; see IMPLEMENTATION.md
 - [ ] D11 — Planned; see IMPLEMENTATION.md
@@ -93,3 +93,7 @@ Verified Node 22.23.5 and npm 11.4.1. All 66 prior offline tests passed before i
 ## Session 008 — December 7, 2026 · Day 7 security and G1
 
 Started from clean Day 6 HEAD 4605c40. The maintainer approved v0.3.0 after the security audit. Added one REST logout operation and two contract examples. All 26 existing operation definitions and the other three catalogs match HEAD. Verified persistent revocation, RBAC, ownership policies, auth limits and safe failures. 123/123 offline tests, 15 contract examples, six-collection index verification, transaction and auth suites, cross-process logout, both TTL checks, fixture cleanup and loopback smoke passed. FR-02 and T04/T05/T20 remain partial for later endpoints and sockets. G1 awaits maintainer acceptance. [Complete review](DAY_07_REVIEW.md)
+
+## Session 009 — December 8, 2026 · Customer orders
+
+The maintainer accepted G1 and authorized Day 8. Clean starting HEAD was 06754ad. G2 is in progress. Four customer order operations passed local HTTP and isolated Atlas checks. The offline suite passed 157/157, including 34 Day 8 cases. Four simultaneous identical creates yielded one order. Three same-version cancellations yielded one committed transition and notification. An injected notification collision rolled back the order. All five order-suite fixture collections were removed. FR-03/T06 verified locally. FR-02, FR-04 and T04/T07/T11 retain future cases. Day 9 awaits separate authorization. [Full review](DAY_08_REVIEW.md). docs checked; no contract changes
